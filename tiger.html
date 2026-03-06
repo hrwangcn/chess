@@ -1,0 +1,158 @@
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  </meta>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  </meta>
+  <!--
+  <style>
+    .cell {
+      width: 100;
+      height: 100;
+    }
+
+    div,
+    td {
+    }
+
+    table {
+      margin: 0 auto;
+    }
+  </style>
+  -->
+  <style>
+    td {
+      width: 12.5%;
+      height:12.5%;
+      text-align: center;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css" />
+  <script src="tiger.js"></script>
+  <script src="mcts.pure.js"></script>
+</head>
+
+<body>
+  <div id="panel">
+    <div id="info"></div>
+  </div>
+  <div id="button">
+    <button id="toggleAI">人机对战</button>
+    <button id="restart">重新开始</button>
+  </div>
+  <script>
+    let game = new Tiger(2);
+    let isAIPlaying = false;
+    let toggleButton = document.querySelector("#toggleAI");
+    let restartButton = document.querySelector("#restart");
+    toggleButton.addEventListener("click", () => {
+      isAIPlaying = !isAIPlaying;
+      toggleButton.textContent = isAIPlaying ? "关闭人机" : "人机对战";
+      if (isAIPlaying) {
+        let aiMove = new MctsAI().getMove(game);
+        game = game.performAction(aiMove);
+        updateUI();
+      }
+    });
+    restartButton.addEventListener("click", () => {
+      game = game.restart();
+      updateUI();
+    });
+
+    //创建一个4*4的table
+    let table = document.createElement('table');
+    table.border = 1;
+    for (let i = 0; i < game.height; i++) {
+      let tr = document.createElement('tr');
+      for (let j = 0; j < game.width; j++) {
+        let td = document.createElement('td');
+        let item = game.board[i * game.width + j];
+        let char = item > 0 ? 'X' : item < 0 ? 'O' : '';
+        td.textContent = char.repeat(Math.abs(item));
+        td.draggable = true;
+        td.className = "cell";
+        td.id = i * game.width + j;
+        tr.appendChild(td);
+      }
+      table.append(tr);
+    }
+
+    let panel = document.getElementById('panel');
+    panel.appendChild(table);
+    updateUI();
+
+    let startElement, endElement;
+
+    //鼠标
+    panel.addEventListener('dragstart', e => {
+      startElement = e.target;
+    });
+    panel.addEventListener('dragover', e => {
+      e.preventDefault();
+    });
+    panel.addEventListener('drop', e => {
+      e.preventDefault();
+      endElement = e.target;
+      makeMove(startElement, endElement);
+      checkEnd();
+    });
+
+    //触摸屏
+    panel.addEventListener('touchstart', e => {
+      let touch = e.touches[0];
+      startElement = touch.target;
+    });
+    panel.addEventListener('touchend', e => {
+      let touch = e.changedTouches[0];
+      let [x, y] = [touch.clientX, touch.clientY];
+      endElement = document.elementFromPoint(x, y);
+      makeMove(startElement, endElement);
+      checkEnd();
+    });
+
+    function updateUI() {
+      // 更新表格
+      game.board.forEach((item, index) => {
+        let char = item >= 0 ? 'X' : item < 0 ? 'O' : '';
+        document.getElementById(index).innerHTML = char.repeat(Math.abs(item));
+      });
+      // 更新上部提示
+      let currentPlayer = game.getCurrentPlayer();
+      let info = currentPlayer == 1 ? '当前玩家：X' : '当前玩家：O';
+      game.getResult() != 0 && (info = '游戏结束');
+      document.getElementById('info').innerHTML = info;
+    }
+
+    function makeMove(start, end) {
+      if (!game.isTerminal()) {
+        let from = parseInt(start.id);
+        let to = parseInt(end.id);
+        let currAction = [from, to];
+        for (let action of game.getLegalActions()) {
+          if (currAction[0] == action[0] && currAction[1] == action[1]) {
+            game = game.performAction(action);
+            updateUI();
+            //AI移动 
+            if (isAIPlaying) {
+              let aiMove = new MctsAI().getMove(game);
+              game = game.performAction(aiMove);
+              updateUI();
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    function checkEnd() {
+      if (game.isTerminal()) {
+        let winner = game.getResult();
+        let info = winner == -1 ? '老虎赢了' : winner == 1 ? '人赢了' : '平局';
+        alert(info);
+      }
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,220 @@
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<title>Go Galleries!</title>
+	<link rel="stylesheet" href="style.css" />
+	<script src="game.js"></script>
+	<script src="connect4.js"></script>
+	<script src="othello.js"></script>
+	<script src="dagun.js"></script>
+	<script src="tictactoe.js"></script>
+	<script src="mcts.pure.js"></script>
+	<script src="minimax.js"></script>
+	<script>
+		let type = new URLSearchParams(window.location.search).get("gameType");
+		let game = getGameByType(type); //游戏类型
+		let ai = null; //参与对战的AI
+		let hs = []; //历史着子记录
+
+
+		//根据传入字符串获取游戏类型
+		function getGameByType(type) {
+			switch (type) {
+				case "donkey": return new Donkey();
+				case "connect4": return new Connect4();
+				case "othello": return new Othello();
+				case "tictactoe": return new TicTacToe();
+				case "dagun": return new Dagun();
+				default: return new Donkey();
+			}
+		}
+
+		//生成空表，作为棋盘
+		function getTable() {
+			let table = document.createElement('table');
+			for (let i of [...Array(game.height).keys()]) {
+				let tr = document.createElement('tr');
+				for (let j of [...Array(game.width).keys()]) {
+					let td = document.createElement('td');
+					td.id = `${i * game.width + j}`;
+					td.addEventListener('click', draw);
+					tr.appendChild(td);
+				}
+				table.prepend(tr);
+			}
+			return table;
+		}
+
+		//获取点击按钮，悔棋、重开等
+		function getButton(title, perform) {
+			let button = document.createElement('button');
+			button.addEventListener('click', perform);
+			button.className = 'button';
+			button.innerHTML = title;
+			return button;
+		}
+
+		//落子
+		function draw(e) {
+			let action = type === "connect4" ? parseInt(e.target.id) % game.width : parseInt(e.target.id);
+			//console.log(action)
+			if (game.getLegalActions().some(item => item === action) && !game.isTerminal()) {
+				hs.push({ player: game.getCurrentPlayer(), move: action });
+				game = game.performAction(action);
+				updateUI();
+				let first = parseInt(document.querySelector('input[name="set"]:checked').value);
+				ai && game.currentPlayer === -first  && moveAI();
+				setTimeout(updateUI, 500);
+			}
+		}
+
+		//悔棋
+		function back() {
+			let last = null;
+			let human = parseInt(document.querySelector('input[name="set"]:checked').value);
+			if (human === game.getResult()) { //人类玩家赢之后悔棋，保证游戏先后手不会切换
+				game.currentPlayer = human;
+				last = game.history.pop();
+				hs.pop();
+			} else if (game.history.length > 1) { //游戏进行中正常悔棋
+				game.history.pop();
+				last = game.history.pop();
+				hs.pop();
+				hs.pop();
+			} else {
+				alert('无法悔棋');
+			}
+			if (last) {
+				game = last;
+				updateUI();
+			}
+		}
+
+		//重开
+		function restart() {
+			game = game.restart();
+			//玩家先手还是电脑先手
+			let first = document.querySelector('input[name="set"]:checked').value;
+			if (parseInt(first) !== game.getCurrentPlayer() && ai)
+				moveAI();
+			updateUI();
+		}
+
+		//AI走子
+		function moveAI() {
+			if (!game.isTerminal() && ai) {
+				// 获取AI移动
+				let aiMove = ai.getMove(game);
+				if (aiMove !== null) {
+					hs.push({ player: game.getCurrentPlayer(), move: aiMove });
+					game = game.performAction(aiMove);
+				}
+			}
+		}
+
+		//更新界面
+		function updateUI() {
+			//棋盘显示
+			for (let i = 0; i < game.board.length; i++) {
+				document.getElementById(`${i}`).className =
+					game.board[i] === 0 ? '' : game.board[i] === 1 ? 'black' : 'white';
+			}
+			//上部提示
+			document.querySelector('#hint').innerHTML =
+				game.isTerminal() ?
+					game.getResult() === 1e-4 ? '平局' :
+						game.getResult() === 1 ? '黑子赢了' : '白子赢了' :
+							game.removes && game.removes !== 0 ? game.getCurrentPlayer() === 1 ? '黑子提子' : '白子提子':
+								game.getCurrentPlayer() === 1 ? '黑子下棋' : '白子下棋';
+		}
+
+		//更新AI设置区域显示
+		function updateAI(e) {
+			let value = e.target.value.split(","); //AI类型
+			let first = document.querySelector(".first");
+			if (value[0] === "none") {
+				ai = null;
+				first.hidden = true;
+			} else {
+				switch (value[0]) {
+					case "minimax": ai = new MiniMaxAI(parseInt(value[1])); break;
+					case "mcts": ai = new MctsAI(parseInt(value[1])); break;
+				}
+				document.querySelector('input[name="set"]').checked = true;
+				first.hidden = false;
+				restart();
+			}
+		}
+
+		//AI自我博弈接口
+		function selfPlay(ai1, ai2) {
+			game = new Donkey();
+			while (!game.isTerminal()) {
+				move1 = ai1.getMove(game);
+				hs.push({ player: game.getCurrentPlayer(), move: move1 });
+				game = game.performAction(move1);
+				move2 = ai2.getMove(game);
+				hs.push({ player: game.getCurrentPlayer(), move: move2 });
+				game = game.performAction(move2);
+			}
+			updateUI();
+			let result = game.getResult();
+			return result === 1 ? ai1 : result === -1 ? ai2 : null;
+		}
+
+		window.onload = () => {
+			let table = getTable();
+			let regret = getButton('悔棋', back);
+			let reset = getButton('重开', restart);
+			let hint = document.createElement('div');
+			let buttons = document.createElement('div');
+			let aiType = document.querySelector('.aitype');
+			aiType.addEventListener('change', updateAI);
+
+			hint.id = 'hint';
+
+			document.body.appendChild(hint);
+			document.body.appendChild(table);
+			document.body.appendChild(buttons);
+			//大棍暂不支持悔棋
+			game.constructor.name !== 'Dagun' && buttons.appendChild(regret);
+			buttons.appendChild(reset);
+
+			//仅实现了Donkey游戏的minimax AI
+			if (game.constructor.name !== "Donkey") {
+				for(element of document.querySelectorAll('.minimax')){
+					element.hidden = true;
+				}
+			}
+			
+			//大棍暂不提供ai
+			if(game.constructor.name === 'Dagun') {
+				document.querySelector('.aizone').hidden = true;
+			}
+			
+			updateUI();
+		}
+	</script>
+</head>
+
+<body>
+	<div class="aizone">
+		AI类型：
+		<select name="aitype" class="aitype">
+			<option value="minimax,4" class="minimax">Mini-Max 4 deepth</option>
+			<option value="minimax,6" class="minimax">Mini-Max 6 deepth</option>
+			<option value="minimax,8" class="minimax">Mini-Max 8 deepth</option>
+			<option value="mcts, 500" class="mcts">MCTS 500 iteration</option>
+			<option value="mcts,1000" class="mcts">MCTS 1000 iteration</option>
+			<option value="mcts,2000" class="mcts">MCTS 2000 iteration</option>
+			<option value="none" selected>NONE</option>
+		</select>
+	</div>
+	<div class="first" hidden=true>
+		玩家先手<input name="set" type="radio" value=1 checked onclick="ai && restart()" />
+		AI先手<input name="set" type="radio" value=-1 onclick="ai && restart()" />
+	</div>
+</body>
+
+</html>
