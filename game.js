@@ -5,6 +5,8 @@ class Game {
   performAction(action) { throw Error("需实现performAction") }
   isTerminal() { throw Error("需实现isTerminal") }
   getResult() { throw Error("需实现getResult") }
+  clone() { throw Error("需实现clone") }
+  restart() { throw Error("需实现restart") }
 }
 
 // 2. 游戏实例类
