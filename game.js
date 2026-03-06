@@ -135,7 +135,7 @@ class Donkey extends Game {
 	 }
 	 
 	restart() {
-		return new Donkey(this.tigerNum);
+		return new Donkey(this.width, this.height);
 	}
 }
 
