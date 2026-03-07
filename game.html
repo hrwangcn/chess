@@ -2,6 +2,7 @@
 
 <head>
 	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Go Galleries!</title>
 	<link rel="stylesheet" href="style.css" />
 	<script src="game.js"></script>
@@ -123,7 +124,7 @@
 			//上部提示
 			document.querySelector('#hint').innerHTML =
 				game.isTerminal() ?
-					game.getResult() === 1e-4 ? '平局' :
+					game.getResult() === 0 ? '平局' :
 						game.getResult() === 1 ? '黑子赢了' : '白子赢了' :
 							game.removes && game.removes !== 0 ? game.getCurrentPlayer() === 1 ? '黑子提子' : '白子提子':
 								game.getCurrentPlayer() === 1 ? '黑子下棋' : '白子下棋';
@@ -173,10 +174,11 @@
 			aiType.addEventListener('change', updateAI);
 
 			hint.id = 'hint';
-
-			document.body.appendChild(hint);
-			document.body.appendChild(table);
-			document.body.appendChild(buttons);
+			
+			let root = document.getElementById("root");
+			root.appendChild(hint);
+			root.appendChild(table);
+			root.appendChild(buttons);
 			//大棍暂不支持悔棋
 			game.constructor.name !== 'Dagun' && buttons.appendChild(regret);
 			buttons.appendChild(reset);
@@ -198,7 +200,8 @@
 	</script>
 </head>
 
-<body>
+<body style="display:grid;place-items:center;min-height:100vh;">
+	<div id="root">
 	<div class="aizone">
 		AI类型：
 		<select name="aitype" class="aitype">
@@ -214,6 +217,7 @@
 	<div class="first" hidden=true>
 		玩家先手<input name="set" type="radio" value=1 checked onclick="ai && restart()" />
 		AI先手<input name="set" type="radio" value=-1 onclick="ai && restart()" />
+	</div>
 	</div>
 </body>
 
