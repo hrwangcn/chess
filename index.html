@@ -3,39 +3,54 @@
 
 <head>
     <title>Go Galleries!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     </link>
     <style>
         .href {
             width: 40%;
             height: 10vh;
-            font-size: 5vh; 
-            margin-left: 30%;
-            line-height: 10vh;
+            font-size: 3vh;
+            margin: auto;
             background-color: cadetblue;
+            border-radius: 1vh;
+            list-style-type: none;
+            padding: 0;  /* 移除默认内边距 */
+            
+            /* 使用flex布局居中 */
+            display: flex;
+            justify-content: center;  /* 水平居中 */
+            align-items: center;      /* 垂直居中 */
+        }
+        a {
+            color: black;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            text-align: center; 
         }
     </style>
 </head>
 
 <body>
-    <div>
+    <div style="display:grid;place-items:center;min-height:80vh;margin-top:10vh">
         <ul id="donkey" class="href">
-            <a href="game.html?gameType=donkey">二顶一</a>
+            <li><a href="game.html?gameType=donkey">二顶一</a></li>
         </ul>
         <ul id="connect4" class="href">
-            <a href="game.html?gameType=connect4">连四棋</a>
+            <li><a href="game.html?gameType=connect4">连四棋</a></li>
         </ul>
         <ul id="tictactoe" class="href">
-            <a href="game.html?gameType=tictactoe">井字棋</a>
+            <li><a href="game.html?gameType=tictactoe">井字棋</a></li>
         </ul>
         <ul id="othello" class="href">
-            <a href="game.html?gameType=othello">黑白棋</a>
+            <li><a href="game.html?gameType=othello">黑白棋</a></li>
         </ul>
         <ul id="dagun" class="href">
-            <a href="game.html?gameType=dagun">大棍棋</a>
+            <li><a href="game.html?gameType=dagun">大棍棋</a></li>
         </ul>
         <ul id="tiger" class="href">
-            <a href="tiger.html">虎跳棋</a>
+            <li><a href="tiger.html">虎跳棋</a></li>
         </ul>
     </div>
 </body>
