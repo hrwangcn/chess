@@ -154,19 +154,17 @@
 		}
 
 		//AI自我博弈接口
-		function selfPlay(ai1, ai2) {
-			game = new Donkey();
+		async function selfPlay(ai1, ai2) {
+			game = game.restart();
+			let currAI = ai1;
 			while (!game.isTerminal()) {
-				move1 = ai1.getMove(game);
+				move1 = currAI.getMove(game);
 				hs.push({ player: game.getCurrentPlayer(), move: move1 });
 				game = game.performAction(move1);
-				move2 = ai2.getMove(game);
-				hs.push({ player: game.getCurrentPlayer(), move: move2 });
-				game = game.performAction(move2);
+				updateUI();
+				currAI = currAI === ai1 ? ai2 : ai1;
+				await new Promise(resolve => setTimeout(resolve, 500));
 			}
-			updateUI();
-			let result = game.getResult();
-			return result === 1 ? ai1 : result === -1 ? ai2 : null;
 		}
 
 		window.onload = () => {
