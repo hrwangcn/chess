@@ -131,9 +131,9 @@ class Othello {
 		return opponentGame.getLegalActions().length === 0;
 	}
 	
-	// 返回胜负结果: 1 (当前玩家胜), -1 (对方胜), 0 (平局), 或者 null (未结束)
+	// 返回胜负结果: 1 (当前玩家胜), -1 (对方胜), 1e-4 (平局), 或者 0 (未结束)
 	getResult() {
-		if (!this.isTerminal()) return null;
+		if (!this.isTerminal()) return 0;
 		let diff = 0;
 		for (let val of this.board) {
 			if (val === 1) diff++;
@@ -141,7 +141,7 @@ class Othello {
 		}
 		if (diff > 0) return 1;   // 黑胜 (当前玩家不一定是谁，调用者需注意)
 		if (diff < 0) return -1;  // 白胜
-		return 0;                 // 平局
+		return 1e-4;                 // 平局
 	}
 	
 	// 静态工具：返回给定位置的所有八个方向的行列偏移

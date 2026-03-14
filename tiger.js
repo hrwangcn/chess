@@ -29,7 +29,7 @@ class Tiger {// extends Game {
 		newGame.currentPlayer = this.currentPlayer;
 		return newGame;
 	}
-	
+
 	restart() {
 		return new Tiger(this.tigerNum);
 	}
@@ -81,8 +81,10 @@ class Tiger {// extends Game {
 		if (this.isTerminal()) {
 			if (this.getCurrentPlayer() == -1 && this.getLegalActions().length == 0) {
 				return 1;
-			} else {
+			} else if (this.board.reduce((a, b) => a + b) < 4) {
 				return -1;
+			} else {
+				return 1e-4;
 			}
 		}
 		return 0;

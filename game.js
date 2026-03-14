@@ -1,12 +1,21 @@
 // 1. 游戏抽象类（需子类实现具体规则）
 class Game {
-  getCurrentPlayer() { throw Error("需实现getCurrentPlayer") }
-  getLegalActions() { throw Error("需实现getLegalActions") }
-  performAction(action) { throw Error("需实现performAction") }
-  isTerminal() { throw Error("需实现isTerminal") }
-  getResult() { throw Error("需实现getResult") }
-  clone() { throw Error("需实现clone") }
-  restart() { throw Error("需实现restart") }
+	getCurrentPlayer() { throw Error("需实现getCurrentPlayer") }
+	getLegalActions() { throw Error("需实现getLegalActions") }
+	/**
+	 * 执行一个动作
+	 * @param {Object} action 输入的动作，0~15
+	 * @return {Game} 新游戏
+	 */
+	performAction(action) { throw Error("需实现performAction") }
+	isTerminal() { throw Error("需实现isTerminal") }
+	/**
+	 * 获取游戏结果
+	 * @return {number} 1黑赢 -1白赢，1e-4平局
+	 */
+	getResult() { throw Error("需实现getResult") }
+	clone() { throw Error("需实现clone") }
+	restart() { throw Error("需实现restart") }
 }
 
 // 2. 游戏实例类
@@ -30,14 +39,14 @@ class Donkey extends Game {
 	/**
 	 * 克隆当前游戏
 	 */
-	clone(){
+	clone() {
 		let newGame = new Donkey(this.width, this.height);
 		newGame.currentPlayer = this.currentPlayer;
 		newGame.history = this.history.slice();
 		newGame.board = this.board.slice();
 		return newGame;
 	}
-	
+
 	/**
 	 * 获取当前玩家
 	 * @returns {number} 1黑-1白
@@ -45,44 +54,44 @@ class Donkey extends Game {
 	getCurrentPlayer() {
 		return this.currentPlayer;
 	}
-	
+
 	/**
 	 * 返回可以落子的格点脚标，如果满盘则返回空数组
 	 * @returns {array}
 	 */
 	getLegalActions() {
-		let actions = 
-			this.board.map((item,i) => item === 0 ? i : null)
-				.filter(index=>index != null);
+		let actions =
+			this.board.map((item, i) => item === 0 ? i : null)
+				.filter(index => index != null);
 		return actions;
 	}
-	
+
 	/**
 	 * 执行一个动作
 	 * @param {number} action 输入的动作，0~15
 	 */
-	 performAction(action) {
-	 	let newGame = this.clone();
+	performAction(action) {
+		let newGame = this.clone();
 		newGame.history.push(this);
 		newGame.board[action] = this.currentPlayer;
 		//消子
-		let row = newGame.board.filter((item, i) => 
-			Math.floor(i/newGame.height) === Math.floor(action/newGame.height) );
-		let col = newGame.board.filter((item, i) => i%newGame.width === action%newGame.width );
+		let row = newGame.board.filter((item, i) =>
+			Math.floor(i / newGame.height) === Math.floor(action / newGame.height));
+		let col = newGame.board.filter((item, i) => i % newGame.width === action % newGame.width);
 		let idot, jdot;
-		for(let vector of Ranges.remove){
+		for (let vector of Ranges.remove) {
 			idot = row.map(item => item * newGame.currentPlayer);
 			jdot = col.map(item => item * newGame.currentPlayer);
-			if(JSON.stringify(idot) === JSON.stringify(vector)){
-				row = row.map(item => item === newGame.currentPlayer? item: 0);
+			if (JSON.stringify(idot) === JSON.stringify(vector)) {
+				row = row.map(item => item === newGame.currentPlayer ? item : 0);
 			}
-			if(JSON.stringify(jdot) === JSON.stringify(vector)){
-				col = col.map(item => item === newGame.currentPlayer? item: 0);
+			if (JSON.stringify(jdot) === JSON.stringify(vector)) {
+				col = col.map(item => item === newGame.currentPlayer ? item : 0);
 			}
 		}
 		//console.log(idot, jdot);
 		//回填行
-		let iStart = Math.floor(action/newGame.height) * newGame.height;
+		let iStart = Math.floor(action / newGame.height) * newGame.height;
 		row.forEach(item => {
 			newGame.board[iStart++] = item;
 		});
@@ -90,50 +99,42 @@ class Donkey extends Game {
 		let jStart = action % newGame.width;
 		col.forEach(item => {
 			newGame.board[jStart] = item;
-			jStart+=newGame.width;
+			jStart += newGame.width;
 		});
 		newGame.currentPlayer *= -1;
 		return newGame;
-	 }
-	 
-	 /**
-	  * 游戏是否结束
-	  * @return {boolean} 游戏是否已经结束
-	  */
-	 isTerminal() {
-		return !(this.getResult() === 0);
-	 }
-	 
-	 /**
-	  * 获取游戏赢家
-	  * @return {number} 游戏赢家，1先手，-1后手， 0平局或未决出胜负
-	  */
-	 getResult(){
+	}
+
+	/**
+	 * 游戏是否结束
+	 * @return {boolean} 游戏是否已经结束
+	 */
+	isTerminal() {
+		return this.getResult() != 0 || this.board.every(val => val !== 0);
+	}
+
+	/**
+	 * 获取游戏赢家
+	 * @return {number} 游戏赢家，1先手，-1后手， 1e-4平局，0尚未决出胜负
+	 */
+	getResult() {
 		//一条驴
-		for(let range of Ranges.win){
-			let dot = this.board.reduce((sum, val, i) => sum + val * range[i],0);
-			if(Math.abs(dot) === 4){
+		for (let range of Ranges.win) {
+			let dot = this.board.reduce((sum, val, i) => sum + val * range[i], 0);
+			if (Math.abs(dot) === 4) {
 				//console.log(range);
-				return dot/4;
+				return dot / 4;
 			}
 		}
 		//满盘
-		if(!this.board.some(val => val === 0 )){
+		if (!this.board.some(val => val === 0)) {
 			let sum = this.board.reduce((sum, val, i) => sum + val, 0);
-			return sum === 0 ? 0 : sum > 0 ? 1 : -1;
+			return sum === 0 ? 1e-4 : sum > 0 ? 1 : -1;
 		}
 		//无结果
 		return 0;
-	 }
+	}
 
-	 clone(){
-		let cloned = new Donkey(this.width, this.height);
-		cloned.currentPlayer = this.currentPlayer;
-		cloned.history = [...this.history];
-		cloned.board = [...this.board];
-		return cloned;
-	 }
-	 
 	restart() {
 		return new Donkey(this.width, this.height);
 	}
@@ -147,76 +148,76 @@ class Donkey extends Game {
 class Ranges {
 	static win = [
 		[
-			1,1,1,1,
-			0,0,0,0,
-			0,0,0,0,
-			0,0,0,0,
+			1, 1, 1, 1,
+			0, 0, 0, 0,
+			0, 0, 0, 0,
+			0, 0, 0, 0,
 		],
 		[
-			0,0,0,0,
-			1,1,1,1,
-			0,0,0,0,
-			0,0,0,0,
+			0, 0, 0, 0,
+			1, 1, 1, 1,
+			0, 0, 0, 0,
+			0, 0, 0, 0,
 		],
 		[
-			0,0,0,0,
-			0,0,0,0,
-			1,1,1,1,
-			0,0,0,0,
+			0, 0, 0, 0,
+			0, 0, 0, 0,
+			1, 1, 1, 1,
+			0, 0, 0, 0,
 		],
 		[
-			0,0,0,0,
-			0,0,0,0,
-			0,0,0,0,
-			1,1,1,1,
+			0, 0, 0, 0,
+			0, 0, 0, 0,
+			0, 0, 0, 0,
+			1, 1, 1, 1,
 		],
 		[
-			1,0,0,0,
-			1,0,0,0,
-			1,0,0,0,
-			1,0,0,0,
+			1, 0, 0, 0,
+			1, 0, 0, 0,
+			1, 0, 0, 0,
+			1, 0, 0, 0,
 		],
 		[
-			0,1,0,0,
-			0,1,0,0,
-			0,1,0,0,
-			0,1,0,0,
+			0, 1, 0, 0,
+			0, 1, 0, 0,
+			0, 1, 0, 0,
+			0, 1, 0, 0,
 		],
 		[
-			0,0,1,0,
-			0,0,1,0,
-			0,0,1,0,
-			0,0,1,0,
+			0, 0, 1, 0,
+			0, 0, 1, 0,
+			0, 0, 1, 0,
+			0, 0, 1, 0,
 		],
 		[
-			0,0,0,1,
-			0,0,0,1,
-			0,0,0,1,
-			0,0,0,1,
+			0, 0, 0, 1,
+			0, 0, 0, 1,
+			0, 0, 0, 1,
+			0, 0, 0, 1,
 		],
 	];
-	
+
 	static remove = [
 		//一串三
-		[ 1,-1,-1,-1],
-		[-1,-1,-1, 1],
+		[1, -1, -1, -1],
+		[-1, -1, -1, 1],
 		//二顶二
-		[ 1, 1,-1,-1],
-		[-1,-1, 1, 1],
+		[1, 1, -1, -1],
+		[-1, -1, 1, 1],
 		//两夹勾
-		[ 1,-1,-1, 1],
+		[1, -1, -1, 1],
 		//两撑乎
-		[-1, 1, 1,-1],
+		[-1, 1, 1, -1],
 		//二顶一
-		[ 1, 1,-1, 0],
+		[1, 1, -1, 0],
 		[-1, 1, 1, 0],
-		[ 0, 1, 1,-1],
-		[ 0,-1, 1, 1],
+		[0, 1, 1, -1],
+		[0, -1, 1, 1],
 		//一夹勾
-		[ 1,-1, 1, 0],
-		[ 0, 1,-1, 1],
+		[1, -1, 1, 0],
+		[0, 1, -1, 1],
 		//一撑乎
-		[-1, 1,-1, 0],
-		[ 0,-1, 1,-1],
+		[-1, 1, -1, 0],
+		[0, -1, 1, -1],
 	];
 }

@@ -90,6 +90,8 @@ class MCTS {
 
       // 回溯阶段 - 更新路径上的所有节点
       let result = state.getResult();
+
+      if (result === 1e-4) result = 0;
       
       while (node !== null) {
         // 从节点玩家的视角看结果

@@ -203,7 +203,7 @@ class Dagun extends Game {
 		}
 		if (this.isFull) { //满盘无法提子，判平
 			if (this.board.every((_, i) => this.isItem(i))) {
-				return 0;
+				return 1e-4;
 			}
 		}
 		return 0;

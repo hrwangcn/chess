@@ -65,7 +65,7 @@
 				game = game.performAction(action);
 				updateUI();
 				let first = parseInt(document.querySelector('input[name="set"]:checked').value);
-				ai && game.currentPlayer === -first  && moveAI();
+				ai && game.currentPlayer === -first && moveAI();
 				setTimeout(updateUI, 500);
 			}
 		}
@@ -121,13 +121,18 @@
 				document.getElementById(`${i}`).className =
 					game.board[i] === 0 ? '' : game.board[i] === 1 ? 'black' : 'white';
 			}
+
+			let result = "";
+			switch (game.getResult()) {
+				case 1: result = '黑子赢了'; break;
+				case -1: result = '白子赢了'; break;
+				case 1e-4: result = '平局'; break;
+			}
 			//上部提示
 			document.querySelector('#hint').innerHTML =
-				game.isTerminal() ?
-					game.getResult() === 0 ? '平局' :
-						game.getResult() === 1 ? '黑子赢了' : '白子赢了' :
-							game.removes && game.removes !== 0 ? game.getCurrentPlayer() === 1 ? '黑子提子' : '白子提子':
-								game.getCurrentPlayer() === 1 ? '黑子下棋' : '白子下棋';
+				game.isTerminal() ? result :
+					game.removes && game.removes !== 0 ? game.getCurrentPlayer() === 1 ? '黑子提子' : '白子提子' :
+						game.getCurrentPlayer() === 1 ? '黑子下棋' : '白子下棋';
 		}
 
 		//更新AI设置区域显示
@@ -174,7 +179,7 @@
 			aiType.addEventListener('change', updateAI);
 
 			hint.id = 'hint';
-			
+
 			let root = document.getElementById("root");
 			root.appendChild(hint);
 			root.appendChild(table);
@@ -185,16 +190,16 @@
 
 			//仅实现了Donkey游戏的minimax AI
 			if (game.constructor.name !== "Donkey") {
-				for(element of document.querySelectorAll('.minimax')){
+				for (element of document.querySelectorAll('.minimax')) {
 					element.hidden = true;
 				}
 			}
-			
+
 			//大棍暂不提供ai
-			if(game.constructor.name === 'Dagun') {
+			if (game.constructor.name === 'Dagun') {
 				document.querySelector('.aizone').hidden = true;
 			}
-			
+
 			updateUI();
 		}
 	</script>
@@ -202,22 +207,22 @@
 
 <body style="display:grid;place-items:center;min-height:100vh;">
 	<div id="root">
-	<div class="aizone">
-		AI类型：
-		<select name="aitype" class="aitype">
-			<option value="minimax,4" class="minimax">Mini-Max 4 deepth</option>
-			<option value="minimax,6" class="minimax">Mini-Max 6 deepth</option>
-			<option value="minimax,8" class="minimax">Mini-Max 8 deepth</option>
-			<option value="mcts, 500" class="mcts">MCTS 500 iteration</option>
-			<option value="mcts,1000" class="mcts">MCTS 1000 iteration</option>
-			<option value="mcts,2000" class="mcts">MCTS 2000 iteration</option>
-			<option value="none" selected>NONE</option>
-		</select>
-	</div>
-	<div class="first" hidden=true>
-		玩家先手<input name="set" type="radio" value=1 checked onclick="ai && restart()" />
-		AI先手<input name="set" type="radio" value=-1 onclick="ai && restart()" />
-	</div>
+		<div class="aizone">
+			AI类型：
+			<select name="aitype" class="aitype">
+				<option value="minimax,4" class="minimax">Mini-Max 4 deepth</option>
+				<option value="minimax,6" class="minimax">Mini-Max 6 deepth</option>
+				<option value="minimax,8" class="minimax">Mini-Max 8 deepth</option>
+				<option value="mcts, 500" class="mcts">MCTS 500 iteration</option>
+				<option value="mcts,1000" class="mcts">MCTS 1000 iteration</option>
+				<option value="mcts,2000" class="mcts">MCTS 2000 iteration</option>
+				<option value="none" selected>NONE</option>
+			</select>
+		</div>
+		<div class="first" hidden=true>
+			玩家先手<input name="set" type="radio" value=1 checked onclick="ai && restart()" />
+			AI先手<input name="set" type="radio" value=-1 onclick="ai && restart()" />
+		</div>
 	</div>
 </body>
 

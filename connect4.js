@@ -67,7 +67,7 @@ class Connect4 extends Game {
 	 
 	 /**
 	  * 获取游戏赢家
-	  * @return {number} 游戏赢家，1先手，-1后手， 0平局或未决出胜负
+	  * @return {number} 游戏赢家，1先手，-1后手， 1e-4平局，0尚未决出胜负
 	  */
 	 getResult(){
 		//连四赢
@@ -80,7 +80,7 @@ class Connect4 extends Game {
 		}
 		//满盘平
 		if(!this.board.some(val => val === 0 )){
-			return 0;
+			return 1e-4;
 		}
 		//无结果
 		return 0;

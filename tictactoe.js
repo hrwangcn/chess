@@ -59,6 +59,9 @@ class TicTacToe {
 				return a;
 			}
 		}
+		if(this.isTerminal()){
+			return 1e-4;
+		}
 		return 0;
 	}
 }
