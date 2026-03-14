@@ -48,7 +48,7 @@ class TicTacToe {
 		return newGame;
 	}
 	isTerminal() {
-		return this.getResult() != 0 || this.board.every(item => item != 0);
+		return this.getResult() != 0;
 	}
 	getResult() {
 		for(let line of this.lines){
@@ -59,7 +59,7 @@ class TicTacToe {
 				return a;
 			}
 		}
-		if(this.isTerminal()){
+		if(this.board.every(item => item != 0)){
 			return 1e-4;
 		}
 		return 0;

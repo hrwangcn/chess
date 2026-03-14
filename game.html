@@ -158,9 +158,8 @@
 			game = game.restart();
 			let currAI = ai1;
 			while (!game.isTerminal()) {
-				move1 = currAI.getMove(game);
-				hs.push({ player: game.getCurrentPlayer(), move: move1 });
-				game = game.performAction(move1);
+				move = currAI.getMove(game);
+				game = game.performAction(move);
 				updateUI();
 				currAI = currAI === ai1 ? ai2 : ai1;
 				await new Promise(resolve => setTimeout(resolve, 500));

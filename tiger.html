@@ -9,7 +9,7 @@
   <style>
     td {
       width: 12.5%;
-      height:12.5%;
+      height: 12.5%;
       text-align: center;
     }
   </style>
@@ -19,14 +19,14 @@
 </head>
 
 <body style="display:grid;place-items:center;min-height:100vh;">
-	<div>
-  <div id="panel">
-    <div id="info"></div>
-  </div>
-  <div id="button">
-    <button id="toggleAI">人机对战</button>
-    <button id="restart">重新开始</button>
-  </div>
+  <div>
+    <div id="panel">
+      <div id="info"></div>
+    </div>
+    <div id="button">
+      <button id="toggleAI">人机对战</button>
+      <button id="restart">重新开始</button>
+    </div>
   </div>
   <script>
     let game = new Tiger(2);
@@ -82,7 +82,6 @@
       e.preventDefault();
       endElement = e.target;
       makeMove(startElement, endElement);
-      checkEnd();
     });
 
     //触摸屏
@@ -95,7 +94,6 @@
       let [x, y] = [touch.clientX, touch.clientY];
       endElement = document.elementFromPoint(x, y);
       makeMove(startElement, endElement);
-      checkEnd();
     });
 
     function updateUI() {
@@ -107,7 +105,7 @@
       // 更新上部提示
       let currentPlayer = game.getCurrentPlayer();
       let info = currentPlayer == 1 ? '当前玩家：X' : '当前玩家：O';
-      game.getResult() != 0 && (info = '游戏结束');
+      game.getResult() != 0 && (info = checkEnd());
       document.getElementById('info').innerHTML = info;
     }
 
@@ -135,8 +133,32 @@
     function checkEnd() {
       if (game.isTerminal()) {
         let winner = game.getResult();
-        let info = winner == -1 ? '老虎赢了' : winner == 1 ? '人赢了' : '平局';
-        alert(info);
+        let info;
+        switch (winner) {
+          case 1:
+            info = '人获胜';
+            break;
+          case -1:
+            info = '老虎获胜';
+            break;
+          case 1e-4:
+            info = '平局';
+            break;
+        }
+        return info;
+      }
+    }
+
+    //AI自我博弈接口
+    async function selfPlay(ai1, ai2) {
+      game = game.restart();
+      let currAI = ai1;
+      while (!game.isTerminal()) {
+        move = currAI.getMove(game);
+        game = game.performAction(move);
+        updateUI();
+        currAI = currAI === ai1 ? ai2 : ai1;
+        await new Promise(resolve => setTimeout(resolve, 500));
       }
     }
   </script>
