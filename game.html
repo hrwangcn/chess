@@ -8,7 +8,7 @@
 	<script src="game.js"></script>
 	<script src="connect4.js"></script>
 	<script src="othello.js"></script>
-	<script src="dagun1.js"></script>
+	<script src="dagun.js"></script>
 	<script src="tictactoe.js"></script>
 	<script src="mcts.pure.js"></script>
 	<script src="minimax.js"></script>
@@ -17,7 +17,7 @@
 		let game = getGameByType(type); //游戏类型
 		let ai = null; //参与对战的AI
 		let hs = []; //历史着子记录
-
+		let moveFrom = null, moveTo = null;
 
 		//根据传入字符串获取游戏类型
 		function getGameByType(type) {
@@ -39,6 +39,7 @@
 				for (let j of [...Array(game.width).keys()]) {
 					let td = document.createElement('td');
 					td.id = `${i * game.width + j}`;
+					td.draggable = true;
 					td.addEventListener('click', draw);
 					tr.appendChild(td);
 				}
@@ -65,8 +66,27 @@
 				game = game.performAction(action);
 				updateUI();
 				let first = parseInt(document.querySelector('input[name="set"]:checked').value);
-				ai && game.currentPlayer === -first && moveAI();
+				while (ai && game.currentPlayer === -first) moveAI();
 				setTimeout(updateUI, 500);
+			}
+		}
+
+		//走子
+		function move() {
+			if (game.stage && game.stage == Dagun.WALK) {
+				let start = parseInt(moveFrom.id);
+				let end = parseInt(moveTo.id);
+				let currAction = [start, end];
+				for (let action of game.getLegalActions()) {
+					if (currAction[0] == action[0] && currAction[1] == action[1]) {
+						game = game.performAction(action);
+						updateUI();
+						//AI移动 
+						let first = parseInt(document.querySelector('input[name="set"]:checked').value);
+						while (ai && game.currentPlayer === -first) moveAI();
+						break;
+					}
+				}
 			}
 		}
 
@@ -174,6 +194,14 @@
 			let buttons = document.createElement('div');
 			let aiType = document.querySelector('.aitype');
 			aiType.addEventListener('change', updateAI);
+			//给table绑定滑动事件
+			table.addEventListener('dragstart', e => moveFrom = e.target);
+			table.addEventListener('dragover', e => e.preventDefault());
+			table.addEventListener('drop', e => {
+				e.preventDefault();
+				moveTo = e.target;
+				move();
+			});
 
 			hint.id = 'hint';
 

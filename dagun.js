@@ -1,4 +1,7 @@
 class Dagun extends Game {
+	static PLACE = 1; //落子
+	static REMOVE = 2; //摘子
+	static WALK = 3; //走子
 	constructor(width = 5, height = 5) {
 		super();
 		this.width = width;
@@ -6,9 +9,7 @@ class Dagun extends Game {
 		this.currentPlayer = 1;
 		this.history = [];
 		this.removes = 0; //成项提子的个数
-		this.isWalk = false; //走子阶段还是落子阶段
-		this.isFull = false; //棋盘满盘
-		this.select = null; //当前选中要走子的位置
+		this.stage = Dagun.PLACE; //游戏阶段
 		this.board = new Array(width * height).fill(0);
 	}
 	/**
@@ -20,159 +21,120 @@ class Dagun extends Game {
 	}
 
 	/**
-	 * 返回可以执行的动作，每个动作是一个长度为2的数组，[出发点,目的地]
-	 * @returns {array}
+	 * 返回可以执行的动作
 	 */
 	getLegalActions() {
 		let actions = [];
-		//落子：棋盘未满，非走子阶段，且玩家无提子权
-		if (this.board.some(item => item === 0) && !this.isWalk && this.removes === 0) {
-			this.board.forEach((value, index) => {
-				if (value === 0) {
-					actions.push(index);
+		// 落子阶段 
+		if (this.stage === Dagun.PLACE) {
+			// 落子
+			if (this.removes === 0) {
+				for (let i = 0; i < this.width * this.height; i++) {
+					if (this.board[i] === 0) {
+						actions.push(i);
+					}
 				}
-			});
-			return actions;
-		}
-		//摘子：玩家有提子权
-		if (this.removes !== 0) {
-			this.board.forEach((item, index) => {
-				if (item === -this.currentPlayer && !this.isItem(index)) {
-					actions.push(index);
+			} else { // 提子
+				for (let i = 0; i < this.width * this.height; i++) {
+					if (this.board[i] === -this.currentPlayer && !this.isItem(i)) {
+						actions.push(i);
+					}
 				}
-			});
-			return actions;
+			}
 		}
-		//选子：是走子阶段，玩家无提子权，当前选子为空
-		if (this.isWalk && this.removes === 0 && this.select === null) {
-			this.board.forEach((item, index) => {
-				if (item === this.currentPlayer && this.neighboursOf(index).some(i => this.board[i] === 0)) {
-					actions.push(index);
+		// 满盘提子阶段
+		if (this.stage === Dagun.REMOVE) {
+			for (let i = 0; i < this.width * this.height; i++) {
+				if (this.board[i] === -this.currentPlayer && !this.isItem(i)) {
+					actions.push(i);
 				}
-			});
-			return actions;
+			}
 		}
-		//走子：是走子阶段，玩家无提子权，当前选子不为空
-		if (this.isWalk && this.removes === 0 && this.select !== null) {
-			this.neighboursOf(this.select).forEach(item => {
-				if (this.board[item] === 0) {
-					actions.push(item);
+		// 走子阶段
+		if (this.stage === Dagun.WALK) {
+			if (this.removes === 0) { // 走子
+				let allMoves = Dagun.allMoves(this.width, this.height);
+				for (let move of allMoves) {
+					let from = move[0];
+					let to = move[1];
+					if (this.board[from] === this.currentPlayer && this.board[to] === 0) {
+						actions.push(move);
+					}
 				}
-			});
-			//允许走到自身的位置
-			actions.push(this.select);
-			return actions;
+			} else { // 提子
+				for (let i = 0; i < this.width * this.height; i++) {
+					if (this.board[i] === -this.currentPlayer && !this.isItem(i)) {
+						actions.push(i);
+					}
+				}
+			}
 		}
+		return actions;
 	}
 
 	//执行动作
 	performAction(action) {
 		let newGame = this.clone();
-		//选中走子
-		if (newGame.removes === 0 && newGame.isWalk && newGame.select === null) {
-			newGame.select = action;
-			return newGame;
-		}
-
-		//取消选中
-		if (newGame.removes === 0 && newGame.isWalk && newGame.select === action) {
-			newGame.select = null;
-			return newGame;
-		}
-		newGame.history.push(this);
-
-		//提子
-		if (newGame.removes !== 0) {
-			newGame.board[action] = 0;
-			//满盘阶段的提子
-			if (newGame.isFull) {
-				//白子提子，切换玩家
-				if (newGame.currentPlayer === -1) {
-					newGame.removes = 1;
-					newGame.currentPlayer *= -1;
-					return newGame;
+		// 落子阶段
+		if (newGame.stage === Dagun.PLACE) {
+			if (newGame.removes === 0) { // 落子
+				newGame.board[action] = newGame.currentPlayer;
+				if (newGame.isItem(action)) {
+					newGame.updateRemoves(action);
 				}
-				//黑子提子，进入走子
-				if (newGame.currentPlayer === 1) {
-					newGame.removes = 0;
-					//有空位才可以进入走子
-					newGame.isWalk = newGame.board.some(item => item === 0);
-					newGame.currentPlayer *= -1;
-					newGame.isFull = false;
-					return newGame;
-				}
-			}
-			//提子后，判断对手是否还可被提子
-			if (!newGame.isFull && newGame.getLegalActions().length !== 0) {
+			} else { // 提子
+				newGame.board[action] = 0;
 				newGame.removes -= 1;
-			} else { //对方不能被提子，则清除提子权
-				newGame.removes = 0;
 			}
-			//提子权耗尽后，切换玩家
-			if (newGame.removes === 0)
-				newGame.currentPlayer *= -1;
-			return newGame;
-		}
-
-		//落子
-		if (newGame.removes === 0 && !newGame.isWalk) {
-			newGame.board[action] = newGame.currentPlayer;
-			newGame.updateRemoves(action);
-
-			//落子未成项，且未满盘：切换玩家落子
-			if (newGame.removes === 0 && newGame.board.some(item => item === 0)) {
-				newGame.currentPlayer *= -1;
-				return newGame;
-			}
-			//落子未成项，且满盘：切换为后手摘子
-			if (newGame.removes === 0 && newGame.board.every(item => item !== 0)) {
+			// 是否进入提子阶段：满盘且敌方无法被提子
+			if (newGame.isFull() && newGame.removes === 0) {
+				newGame.stage = Dagun.REMOVE;
 				newGame.removes = 1;
-				newGame.isFull = true;
 				newGame.currentPlayer = -1;
-				//白子不能完成提子，切换给黑子提子
-				if (newGame.getLegalActions().length === 0) {
-					newGame.currentPlayer *= -1;
-					//黑子也不能完成提子，取消提子权
-					if (newGame.getLegalActions().length === 0) {
+				if (newGame.getLegalActions().length === 0) { // 满盘白子无法提子，切换玩家
+					newGame.currentPlayer = 1;
+					if (newGame.getLegalActions().length === 0) { // 满盘黑子无法提子，进入走子阶段
 						newGame.removes = 0;
+						newGame.stage = Dagun.WALK;
+						newGame.currentPlayer *= -1;
 					}
 				}
-				return newGame;
+			} else if (newGame.removes === 0) { // 不进入提子阶段，评估是否切换玩家
+				newGame.currentPlayer *= -1;
 			}
-			//落子成项，且敌方有子可提：转换到提子模式
-			if (newGame.removes !== 0 && newGame.getLegalActions().length !== 0) {
-				return newGame;
-			}
-
-			//落子成项，且敌方无子可提，取消提子权
-			if (newGame.removes !== 0 && newGame.getLegalActions().length === 0) {
-				newGame.removes = 0;
-				//满盘，白子摘子
-				if (!newGame.board.some(item => item === 0)) {
-					newGame.isFull = true;
-					newGame.removes = 1;
-					newGame.currentPlayer = -1;
-				}
-				return newGame;
-			}
+			newGame.history.push(this);
+			return newGame;
 		}
-		//走子
-		if (newGame.removes === 0 && newGame.isWalk && newGame.select !== null && newGame.select !== action) {
-			newGame.board[action] = newGame.currentPlayer;
-			newGame.board[newGame.select] = 0;
-			newGame.select = null;
-			newGame.updateRemoves(action);
-			//对手无法被摘子，清除摘子权
-			if (newGame.removes !== 0 && newGame.getLegalActions().length === 0) {
+		// 提子阶段 提对手一处非成项子，然后切换玩家
+		if (newGame.stage === Dagun.REMOVE) {
+			if (newGame.getCurrentPlayer() === 1) {// 黑方提子完成后进入走子阶段
+				newGame.stage = Dagun.WALK;
 				newGame.removes = 0;
 			}
-			//未获得摘子权，切换玩家
+			newGame.board[action] = 0;
+			newGame.currentPlayer *= -1;
+			newGame.history.push(this);
+			return newGame;
+		}
+		// 走子阶段
+		if (newGame.stage === Dagun.WALK) {
+			if (newGame.removes === 0) { // 走子
+				let from = action[0], to = action[1];
+				newGame.board[to] = newGame.currentPlayer;
+				newGame.board[from] = 0;
+				if (newGame.isItem(to)) {
+					newGame.updateRemoves(to);
+				}
+			} else { // 提子
+				newGame.board[action] = 0;
+				newGame.removes -= 1;
+			}
 			if (newGame.removes === 0) {
 				newGame.currentPlayer *= -1;
 			}
+			newGame.history.push(this);
 			return newGame;
 		}
-
 	}
 
 	/**
@@ -187,11 +149,10 @@ class Dagun extends Game {
 	 * 获取游戏结果
 	 */
 	getResult() {
-		let a = 0;
+		let a = 0, b = 0;
 		this.board.forEach(item => { if (item === 1) { a++ } });
-		let b = 0;
 		this.board.forEach(item => { if (item === -1) { b++ } });
-		if (this.isWalk) {
+		if (this.stage === Dagun.WALK) {
 			//少子判负
 			if (a < 3) { return -1 }
 			if (b < 3) { return 1 }
@@ -201,7 +162,7 @@ class Dagun extends Game {
 				return -this.currentPlayer;
 			}
 		}
-		if (this.isFull) { //满盘无法提子，判平
+		if (this.isFull()) { //满盘无法提子，判平
 			if (this.board.every((_, i) => this.isItem(i))) {
 				return 1e-4;
 			}
@@ -229,6 +190,13 @@ class Dagun extends Game {
 					break;
 			}
 		});
+		let acc = 0;
+		this.board.forEach((item, index) => {
+			if (item === -this.currentPlayer && !this.isItem(index)) {
+				acc += 1;
+			}
+		});
+		this.removes = Math.min(this.removes, acc);
 	}
 	/*
 	 * 确认格点是否参与成项
@@ -284,19 +252,41 @@ class Dagun extends Game {
 		) ? target : null);
 	}
 
+	isFull() {
+		return this.board.every(cell => cell !== 0);
+	}
+
 	clone() {
 		let cloned = new Dagun(this.width, this.height);
 		cloned.currentPlayer = this.currentPlayer;
-		cloned.history = [...this.history];
-		cloned.board = [...this.board];
+		cloned.history = this.history.slice();
+		cloned.board = this.board.slice();
 		cloned.removes = this.removes;
-		cloned.isWalk = this.isWalk;
-		cloned.isFull = this.isFull;
-		cloned.select = this.select;
+		cloned.stage = this.stage;
 		return cloned;
 	}
 
 	restart() {
 		return new Dagun(this.width, this.height);
+	}
+
+	//获取所有走法
+	static allMoves(width, height, increase = 1) {
+		let moves = [];
+		for (let position = 0; position < width * height; position++) {
+			let prevX = position % width;
+			let prevY = Math.round(position / width - 0.5);
+			let newPositions = [position - increase, position + increase, position + width * increase, position - width * increase];
+			for (let newPosition of newPositions) {
+				if (newPosition < 0 || newPosition >= width * height)
+					continue;
+				let newX = newPosition % width;
+				let newY = Math.round(newPosition / width - 0.5);
+				if (newX == prevX || newY == prevY) {
+					moves.push([position, newPosition]);
+				}
+			}
+		}
+		return moves;
 	}
 }
