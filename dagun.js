@@ -113,6 +113,11 @@ class Dagun extends Game {
 			}
 			newGame.board[action] = 0;
 			newGame.currentPlayer *= -1;
+			if (newGame.getLegalActions().length === 0) { // 满盘黑子无法提子，进入走子阶段
+				newGame.removes = 0;
+				newGame.stage = Dagun.WALK;
+				newGame.currentPlayer = -1;
+			}
 			newGame.history.push(this);
 			return newGame;
 		}
