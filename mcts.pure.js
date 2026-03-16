@@ -8,10 +8,15 @@ class MCTSNode {
     this.visits = 0;              // 访问次数
     this.untriedActions = [];     // 尚未尝试的动作
     this.playerJustMoved = null;  // 刚刚移动的玩家
-    
+
     if (gameState) {
       this.untriedActions = gameState.getLegalActions();
-      this.playerJustMoved = gameState.getCurrentPlayer() * -1;
+      let lastGame = gameState.history[gameState.history.length - 1];
+      if (lastGame) {
+        this.playerJustMoved = lastGame.currentPlayer;
+      } else {
+        this.playerJustMoved = 0;
+      }
     }
   }
 
@@ -22,15 +27,15 @@ class MCTSNode {
     const explorationFactor = Math.sqrt(2);
 
     for (const child of this.children) {
-      const uctValue = (child.wins / child.visits) + 
-                      explorationFactor * Math.sqrt(Math.log(this.visits)) / child.visits;
-      
+      const uctValue = (child.wins / child.visits) +
+        explorationFactor * Math.sqrt(Math.log(this.visits)) / child.visits;
+
       if (uctValue > bestValue) {
         selected = child;
         bestValue = uctValue;
       }
     }
-    
+
     return selected;
   }
 
@@ -72,27 +77,48 @@ class MCTS {
 
       // 扩展阶段 - 如果游戏未结束，扩展一个未尝试的动作
       if (node.untriedActions.length > 0 && !state.isTerminal()) {
-        let action = null;
-        do{
-          action = node.untriedActions[Math.floor(Math.random() * node.untriedActions.length)];
-          state = state.performAction(action);
-          if(state.removes && state.removes!== 0) node.untriedActions = state.getLegalActions();
-        } while(state.removes && state.removes > 0)
+        const actions = node.untriedActions;
+        const randomIndex = Math.floor(Math.random() * actions.length);
+        const action = actions[randomIndex];
+
+        // 执行动作
+        state = state.performAction(action);
+
+        // 处理连续提子情况
+        while (state.removes && state.removes > 0 && !state.isTerminal()) {
+          const removeActions = state.getLegalActions();
+          if (removeActions.length === 0) break;
+          const removeAction = removeActions[Math.floor(Math.random() * removeActions.length)];
+          state = state.performAction(removeAction);
+        }
+
         node = node.addChild(action, state);
       }
 
       // 模拟阶段 - 随机进行游戏直到结束
+      // 模拟阶段 - 随机进行游戏直到结束
       while (!state.isTerminal()) {
         const actions = state.getLegalActions();
+        if (actions.length === 0) break;
+        
+        // 随机选择一个动作
         const randomAction = actions[Math.floor(Math.random() * actions.length)];
         state = state.performAction(randomAction);
+        
+        // 处理连续提子阶段
+        while (state.removes && state.removes > 0 && !state.isTerminal()) {
+          const removeActions = state.getLegalActions();
+          if (removeActions.length === 0) break;
+          const removeAction = removeActions[Math.floor(Math.random() * removeActions.length)];
+          state = state.performAction(removeAction);
+        }
       }
 
       // 回溯阶段 - 更新路径上的所有节点
       let result = state.getResult();
 
       if (result === 1e-4) result = 0;
-      
+
       while (node !== null) {
         // 从节点玩家的视角看结果
         const nodePlayer = node.playerJustMoved;
@@ -127,10 +153,10 @@ class MctsAI {
   getMove(gameState) {
     const legalMoves = gameState.getLegalActions();
     if (legalMoves.length === 0) return null;
-    
+
     // 对于第一个移动，可以硬编码以节省时间（中间列通常最好）
     if (gameState.board.every(item => item === 0)) return 3;
-    
+
     return this.mcts.getBestMove(gameState);
   }
 }

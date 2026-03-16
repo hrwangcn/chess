@@ -8,7 +8,7 @@
 	<script src="game.js"></script>
 	<script src="connect4.js"></script>
 	<script src="othello.js"></script>
-	<script src="dagun.js"></script>
+	<script src="dagun1.js"></script>
 	<script src="tictactoe.js"></script>
 	<script src="mcts.pure.js"></script>
 	<script src="minimax.js"></script>
@@ -162,7 +162,7 @@
 				game = game.performAction(move);
 				updateUI();
 				currAI = currAI === ai1 ? ai2 : ai1;
-				await new Promise(resolve => setTimeout(resolve, 500));
+				await new Promise(resolve => setTimeout(resolve, 2000));
 			}
 		}
 
@@ -193,9 +193,9 @@
 			}
 
 			//大棍暂不提供ai
-			if (game.constructor.name === 'Dagun') {
-				document.querySelector('.aizone').hidden = true;
-			}
+			// if (game.constructor.name === 'Dagun') {
+			// 	document.querySelector('.aizone').hidden = true;
+			// }
 
 			updateUI();
 		}
