@@ -83,7 +83,7 @@
 						updateUI();
 						//AI移动 
 						let first = parseInt(document.querySelector('input[name="set"]:checked').value);
-						while (ai && game.currentPlayer === -first) moveAI();
+						while (ai && game.currentPlayer === -first && !game.isTerminal()) moveAI();
 						break;
 					}
 				}
