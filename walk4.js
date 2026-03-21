@@ -65,9 +65,13 @@ class Walk4 {// extends Game {
 		return newGame;
 	}
 	isTerminal() {
-		return false;
+		return this.getResult() != 0;
 	}
 	getResult() {
+		if(this.getLegalActions().length === 0)
+			return -this.currentPlayer;
+		if(this.board.filter(item => item === 1).length === 1 && this.board.filter(item => item === -1).length === 1)
+			return 1e-4;
 		return 0;
 	}
 	
