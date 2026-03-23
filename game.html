@@ -8,6 +8,7 @@
 	<script src="game.js"></script>
 	<script src="connect4.js"></script>
 	<script src="othello.js"></script>
+	<script src="walk4.js"></script>
 	<script src="dagun.js"></script>
 	<script src="tictactoe.js"></script>
 	<script src="mcts.pure.js"></script>
@@ -27,6 +28,7 @@
 				case "othello": return new Othello();
 				case "tictactoe": return new TicTacToe();
 				case "dagun": return new Dagun();
+				case "walk4": return new Walk4();
 				default: return new Donkey();
 			}
 		}
@@ -73,7 +75,7 @@
 
 		//走子
 		function move() {
-			if (game.stage && game.stage == Dagun.WALK) {
+			if ((game.stage && game.stage == Dagun.WALK) || (type === "walk4")) {
 				let start = parseInt(moveFrom.id);
 				let end = parseInt(moveTo.id);
 				let currAction = [start, end];
@@ -83,7 +85,10 @@
 						updateUI();
 						//AI移动 
 						let first = parseInt(document.querySelector('input[name="set"]:checked').value);
-						while (ai && game.currentPlayer === -first && !game.isTerminal()) moveAI();
+						while (ai && game.currentPlayer === -first && !game.isTerminal()){
+							moveAI();
+							updateUI();
+						} 
 						break;
 					}
 				}
@@ -139,7 +144,7 @@
 			//棋盘显示
 			for (let i = 0; i < game.board.length; i++) {
 				document.getElementById(`${i}`).className =
-					game.board[i] === 0 ? '' : game.board[i] === 1 ? 'black' : 'white';
+					game.board[i] === 0 ? '' : game.board[i] > 0 ? 'black' : 'white';
 			}
 
 			let result = "";
