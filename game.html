@@ -74,7 +74,7 @@
 		}
 
 		//走子
-		function move() {
+		async function move() {
 			if ((game.stage && game.stage == Dagun.WALK) || (type === "walk4")) {
 				let start = parseInt(moveFrom.id);
 				let end = parseInt(moveTo.id);
@@ -87,6 +87,7 @@
 						let first = parseInt(document.querySelector('input[name="set"]:checked').value);
 						while (ai && game.currentPlayer === -first && !game.isTerminal()){
 							moveAI();
+							await new Promise(resolve => setTimeout(resolve, 500));
 							updateUI();
 						} 
 						break;
