@@ -114,6 +114,14 @@ const BOARD_MAX = { 3: 420, 4: 460, 5: 500, 6: 540, 7: 560, 8: 560 };
 const QUERY_TYPE = new URLSearchParams(window.location.search).get('gameType');
 const GAME_KEY = GAME_META[QUERY_TYPE] ? QUERY_TYPE : 'donkey';
 const meta = GAME_META[GAME_KEY];
+const WIN_DETAIL = {
+	donkey: '四子成线，落定胜局。',
+	connect4: '四子连珠，赢下本局。',
+	tictactoe: '三子成线，赢下本局。',
+	othello: '终局数子，赢下本局。',
+	dagun: '成项提子，赢下本局。',
+	walk4: '走阵消子，赢下本局。'
+};
 
 let type = GAME_KEY;
 let game = getGameByType(GAME_KEY);
@@ -129,6 +137,7 @@ let dragFrom = null;
 let hs = [];
 let boardTable = null;
 let cellEls = [];
+let resultDismissed = false;
 
 // ----------------------------- DOM 引用 -----------------------------
 const gameTitleEl = document.getElementById('gameTitle');
@@ -146,6 +155,13 @@ const undoButton = document.getElementById('undo');
 const aiStatsEl = document.getElementById('aiStats');
 const ruleListEl = document.getElementById('ruleList');
 const gameTipEl = document.getElementById('gameTip');
+const resultModal = document.getElementById('resultModal');
+const resultDialog = resultModal ? resultModal.querySelector('.result-dialog') : null;
+const resultMedal = document.getElementById('resultMedal');
+const resultTitle = document.getElementById('resultTitle');
+const resultDetail = document.getElementById('resultDetail');
+const resultAgainButton = document.getElementById('resultAgain');
+const resultCloseButton = document.getElementById('resultClose');
 
 // ----------------------------- 基础工具 -----------------------------
 function getGameByType(key) {
@@ -382,6 +398,55 @@ function renderAIStats(outcome) {
 		'</div>';
 }
 
+// ----------------------------- 终局弹窗 -----------------------------
+function hideResultModal() {
+	if (resultModal) resultModal.hidden = true;
+}
+
+function dismissResultModal() {
+	resultDismissed = true;
+	hideResultModal();
+}
+
+function syncResultModal(outcome) {
+	if (!resultModal || !resultDialog) return;
+	if (!outcome) {
+		resultDismissed = false;
+		hideResultModal();
+		return;
+	}
+	if (resultDismissed) return;
+
+	const isDraw = outcome.winner === 0;
+	resultDialog.dataset.result = isDraw ? 'draw' : 'win';
+	resultMedal.textContent = isDraw ? '和' : '胜';
+	resultTitle.textContent = outcome.title;
+
+	let detail;
+	if (isDraw) {
+		detail = ai ? '与 AI 战成平局，再来一局分个高下吧。' : '双方握手言和，再来一局分个高下吧。';
+	} else {
+		detail = WIN_DETAIL[GAME_KEY] || '赢下本局。';
+		if (ai) detail += ' · ' + (outcome.winner === humanSide ? '你赢了！' : 'AI 获胜');
+	}
+	resultDetail.textContent = detail;
+
+	if (resultModal.hidden) {
+		resultModal.hidden = false;
+		requestAnimationFrame(function () {
+			if (!resultModal.hidden && resultAgainButton) {
+				try { resultAgainButton.focus({ preventScroll: true }); } catch (err) { resultAgainButton.focus(); }
+			}
+		});
+	}
+}
+
+function playAgainFromResult() {
+	hideResultModal();
+	resultDismissed = false;
+	restart();
+}
+
 function updateUI() {
 	if (!boardTable || cellEls.length !== game.board.length) buildBoard();
 	const actions = game.getLegalActions();
@@ -406,6 +471,7 @@ function updateUI() {
 		turnBadge.dataset.tone = side === 1 ? 'goat' : 'tiger';
 	}
 	renderAIStats(outcome);
+	syncResultModal(outcome);
 }
 
 // ----------------------------- 落子与 AI -----------------------------
@@ -690,6 +756,11 @@ function init() {
 	});
 	restartButton.addEventListener('click', restart);
 	undoButton.addEventListener('click', undoMove);
+	resultAgainButton.addEventListener('click', playAgainFromResult);
+	resultCloseButton.addEventListener('click', dismissResultModal);
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' && resultModal && !resultModal.hidden) dismissResultModal();
+	});
 
 	panel.addEventListener('click', function (e) {
 		const td = e.target && e.target.closest ? e.target.closest('td.cell') : null;

@@ -697,3 +697,159 @@ body.tiger-page {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------ 对局结束弹窗 ------------------------------ */
+
+.tiger-page .result-overlay[hidden] {
+  display: none !important;
+}
+
+.tiger-page .result-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 10, 7, 0.72);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  animation: result-fade-in 0.2s ease both;
+}
+
+.tiger-app .result-dialog {
+  position: relative;
+  width: min(100%, 440px);
+  margin: 0;
+  padding: clamp(24px, 4vw, 36px) clamp(20px, 4vw, 36px) clamp(22px, 3vw, 28px);
+  text-align: center;
+  border: 1px solid rgba(243, 201, 120, 0.55);
+  border-radius: 26px;
+  background:
+    radial-gradient(360px 220px at 50% -20%, rgba(243, 201, 120, 0.24), transparent 72%),
+    linear-gradient(180deg, #1f3a2c 0%, #102019 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 30px 80px rgba(0, 0, 0, 0.66),
+    0 0 70px rgba(228, 180, 92, 0.15);
+  animation: result-pop-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.tiger-app .result-dialog::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 0;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.85;
+}
+
+.tiger-app .result-medal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  color: #2a1d0b;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  background: radial-gradient(circle at 32% 27%, #ffe9af 0%, #e8b354 56%, #b87b25 100%);
+  box-shadow:
+    0 0 0 5px rgba(228, 180, 92, 0.16),
+    0 0 0 11px rgba(228, 180, 92, 0.07),
+    0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tiger-app .result-dialog[data-result="draw"] .result-medal {
+  color: #e6f0e7;
+  background: radial-gradient(circle at 32% 27%, #a9c8b0 0%, #4e7660 55%, #294735 100%);
+  box-shadow:
+    0 0 0 5px rgba(130, 174, 148, 0.16),
+    0 0 0 11px rgba(130, 174, 148, 0.07),
+    0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tiger-app .result-dialog[data-result="draw"] {
+  border-color: rgba(155, 200, 170, 0.45);
+  background:
+    radial-gradient(360px 220px at 50% -20%, rgba(155, 200, 170, 0.18), transparent 72%),
+    linear-gradient(180deg, #223a2f 0%, #102019 100%);
+}
+
+.tiger-app .result-kicker {
+  margin-bottom: 6px;
+  color: var(--gold);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+}
+
+.tiger-app .result-title {
+  margin-bottom: 8px;
+  color: #fbf3e0;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-shadow: 0 3px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tiger-app .result-detail {
+  max-width: 30ch;
+  margin: 0 auto;
+  color: #c8d9cd;
+  font-size: 0.93em;
+  line-height: 1.75;
+}
+
+.tiger-app .result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.tiger-app .result-actions .tiger-btn {
+  flex: 1 1 130px;
+  min-height: 44px;
+  padding: 9px 16px;
+  margin: 0;
+}
+
+@keyframes result-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes result-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 620px) {
+  .tiger-page .result-overlay {
+    padding: 16px;
+  }
+
+  .tiger-app .result-dialog {
+    padding: 24px 18px 20px;
+    border-radius: 22px;
+  }
+}

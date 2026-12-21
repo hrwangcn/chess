@@ -27,6 +27,13 @@ const turnBadge = document.getElementById('turnBadge');
 const toggleAIButton = document.getElementById('toggleAI');
 const undoButton = document.getElementById('undo');
 const restartButton = document.getElementById('restart');
+const resultModal = document.getElementById('resultModal');
+const resultDialog = resultModal ? resultModal.querySelector('.result-dialog') : null;
+const resultMedal = document.getElementById('resultMedal');
+const resultTitle = document.getElementById('resultTitle');
+const resultDetail = document.getElementById('resultDetail');
+const resultAgainButton = document.getElementById('resultAgain');
+const resultCloseButton = document.getElementById('resultClose');
 
 // ----------------------------- 对局状态 -----------------------------
 let game = null;
@@ -43,6 +50,7 @@ let isDrawByRepetition = false;
 let lastAISearch = null;
 let boardTable = null;
 let cellEls = [];
+let resultDismissed = false;
 
 const ai = new TigerAI(levelSearchOptions(levelSelect.value));
 
@@ -277,6 +285,53 @@ function renderAIStats() {
 		'</div>';
 }
 
+// ----------------------------- 终局弹窗 -----------------------------
+function hideResultModal() {
+	if (resultModal) resultModal.hidden = true;
+}
+
+function dismissResultModal() {
+	resultDismissed = true;
+	hideResultModal();
+}
+
+function syncResultModal(outcome) {
+	if (!resultModal || !resultDialog) return;
+	if (!outcome) {
+		resultDismissed = false;
+		hideResultModal();
+		return;
+	}
+	if (resultDismissed) return;
+
+	const isDraw = outcome.winner === 0;
+	resultDialog.dataset.result = isDraw ? 'draw' : 'win';
+	resultMedal.textContent = isDraw ? '和' : '胜';
+	resultTitle.textContent = outcome.title;
+
+	let detail = outcome.detail || '';
+	if (isAIPlaying) {
+		const suffix = isDraw ? '与 AI 战成平局' : (outcome.winner === humanSide ? '你赢了！' : 'AI 获胜');
+		detail += (detail ? ' · ' : '') + suffix;
+	}
+	resultDetail.textContent = detail;
+
+	if (resultModal.hidden) {
+		resultModal.hidden = false;
+		requestAnimationFrame(function () {
+			if (!resultModal.hidden && resultAgainButton) {
+				try { resultAgainButton.focus({ preventScroll: true }); } catch (err) { resultAgainButton.focus(); }
+			}
+		});
+	}
+}
+
+function playAgainFromResult() {
+	hideResultModal();
+	resultDismissed = false;
+	restartGame();
+}
+
 function updateUI() {
 	if (!game) return;
 	if (!boardTable || cellEls.length !== game.board.length) buildBoard();
@@ -307,6 +362,7 @@ function updateUI() {
 	}
 
 	renderAIStats();
+	syncResultModal(outcome);
 }
 
 // ----------------------------- 对局流程 -----------------------------
@@ -555,6 +611,11 @@ levelSelect.addEventListener('change', function () {
 toggleAIButton.addEventListener('click', toggleAI);
 undoButton.addEventListener('click', undoMove);
 restartButton.addEventListener('click', restartGame);
+resultAgainButton.addEventListener('click', playAgainFromResult);
+resultCloseButton.addEventListener('click', dismissResultModal);
+document.addEventListener('keydown', function (e) {
+	if (e.key === 'Escape' && resultModal && !resultModal.hidden) dismissResultModal();
+});
 
 panel.addEventListener('click', function (e) {
 	const td = e.target && e.target.closest ? e.target.closest('td.cell') : null;

@@ -88,6 +88,19 @@
     </section>
 
     <footer class="tiger-footer">搜索：迭代加深 · Alpha-Beta · PVS · 置换表 · 静态搜索</footer>
+
+    <div id="resultModal" class="result-overlay" hidden>
+      <div class="result-dialog" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultDetail" data-result="win">
+        <div id="resultMedal" class="result-medal" aria-hidden="true">胜</div>
+        <p class="result-kicker">对局结束</p>
+        <h2 id="resultTitle" class="result-title">羊方获胜</h2>
+        <p id="resultDetail" class="result-detail"></p>
+        <div class="result-actions">
+          <button type="button" id="resultAgain" class="tiger-btn tiger-btn-primary">再来一局</button>
+          <button type="button" id="resultClose" class="tiger-btn">查看棋盘</button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script src="tiger.ui.js"></script>
