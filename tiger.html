@@ -1,167 +1,96 @@
+<!DOCTYPE html>
 <html lang="zh-CN">
 
 <head>
   <meta charset="UTF-8">
-  </meta>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  </meta>
-  <title>棋贤合</title>
-  <style>
-    td {
-      width: 12.5%;
-      height: 12.5%;
-      text-align: center;
-    }
-  </style>
+  <title>虎跳棋 · 棋贤合</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="tiger.css" />
   <script src="tiger.js"></script>
-  <script src="mcts.pure.js"></script>
+  <script src="tiger.ai.js"></script>
 </head>
 
-<body style="display:grid;place-items:center;min-height:100vh;">
-  <div>
-    <div id="panel">
-      <div id="info"></div>
-    </div>
-    <div id="button">
-      <button id="toggleAI">人机对战</button>
-      <button id="restart">重新开始</button>
-    </div>
-  </div>
-  <script>
-    let game = new Tiger(2);
-    let isAIPlaying = false;
-    let toggleButton = document.querySelector("#toggleAI");
-    let restartButton = document.querySelector("#restart");
-    toggleButton.addEventListener("click", () => {
-      isAIPlaying = !isAIPlaying;
-      toggleButton.textContent = isAIPlaying ? "关闭人机" : "人机对战";
-      if (isAIPlaying) {
-        let aiMove = new MctsAI().getMove(game);
-        game = game.performAction(aiMove);
-        updateUI();
-      }
-    });
-    restartButton.addEventListener("click", () => {
-      game = game.restart();
-      updateUI();
-    });
+<body class="tiger-page">
+  <main class="tiger-app">
+    <header class="tiger-header">
+      <div class="tiger-title">
+        <p class="tiger-kicker">棋贤合 · 虎跳棋</p>
+        <h1>虎跳棋</h1>
+        <p class="tiger-subtitle">羊群层层设围，猛虎越子啖羊。</p>
+      </div>
+      <div id="turnBadge" class="tiger-turn" aria-live="polite">羊方行动</div>
+    </header>
 
-    //创建一个4*4的table
-    let table = document.createElement('table');
-    table.border = 1;
-    for (let i = 0; i < game.height; i++) {
-      let tr = document.createElement('tr');
-      for (let j = 0; j < game.width; j++) {
-        let td = document.createElement('td');
-        let item = game.board[i * game.width + j];
-        let char = item > 0 ? 'X' : item < 0 ? 'O' : '';
-        td.textContent = char.repeat(Math.abs(item));
-        td.draggable = true;
-        td.className = "cell";
-        td.id = i * game.width + j;
-        tr.appendChild(td);
-      }
-      table.append(tr);
-    }
+    <section class="tiger-controls" aria-label="对局设置">
+      <label class="tiger-field">
+        <span>棋局模式</span>
+        <select id="modeSelect">
+          <option value="1">四行模式 · 4×4</option>
+          <option value="2" selected>二虎模式 · 5×5</option>
+          <option value="3">三虎模式 · 5×5</option>
+        </select>
+      </label>
+      <label class="tiger-field">
+        <span>玩家执子</span>
+        <select id="sideSelect">
+          <option value="1" selected>执羊 · 先手</option>
+          <option value="-1">执虎 · 后手</option>
+        </select>
+      </label>
+      <label class="tiger-field">
+        <span>AI 难度</span>
+        <select id="levelSelect">
+          <option value="easy">入门 · 0.3 秒</option>
+          <option value="normal" selected>标准 · 0.8 秒</option>
+          <option value="hard">困难 · 2 秒</option>
+          <option value="master">大师 · 4 秒</option>
+        </select>
+      </label>
+    </section>
 
-    let panel = document.getElementById('panel');
-    panel.appendChild(table);
-    updateUI();
+    <section class="tiger-stage">
+      <div class="tiger-board-card">
+        <div id="panel" class="tiger-panel">
+          <div id="info" class="tiger-info" aria-live="polite">准备开始</div>
+          <div id="boardMount" class="tiger-board-mount"></div>
+        </div>
+        <div id="button" class="tiger-buttons">
+          <button type="button" id="toggleAI" class="tiger-btn tiger-btn-primary" aria-pressed="false">人机对战</button>
+          <button type="button" id="undo" class="tiger-btn">悔棋</button>
+          <button type="button" id="restart" class="tiger-btn">重新开始</button>
+        </div>
+      </div>
 
-    let startElement, endElement;
+      <aside class="tiger-side">
+        <section class="tiger-card">
+          <h2>AI 搜索</h2>
+          <div id="aiStats" class="tiger-ai-stats" aria-live="polite">点击“人机对战”后，AI 将使用迭代加深 Alpha-Beta 搜索应战。</div>
+        </section>
+        <section class="tiger-card">
+          <h2>棋子与目标</h2>
+          <ul class="tiger-rules">
+            <li>
+              <span class="tiger-chip goat" aria-hidden="true">羊</span>
+              <span><b>羊方</b>：每回合把一只羊移到相邻空格；初始羊堆每走出一只，堆数减一。让所有老虎无路可走即获胜。</span>
+            </li>
+            <li>
+              <span class="tiger-chip tiger" aria-hidden="true">虎</span>
+              <span><b>虎方</b>：走一步到相邻空格，或跳过相邻的一只羊落到后面空格并吃掉它。当羊的总数少于老虎数量 + 4 时，虎方获胜。</span>
+            </li>
+          </ul>
+        </section>
+        <section class="tiger-card tiger-tips">
+          <h2>操作提示</h2>
+          <p>点击棋子再点击目标格；桌面端也支持拖拽，Tab 键切换格子并用回车或空格操作。同一局面出现三次判和。</p>
+        </section>
+      </aside>
+    </section>
 
-    //鼠标
-    panel.addEventListener('dragstart', e => {
-      startElement = e.target;
-    });
-    panel.addEventListener('dragover', e => {
-      e.preventDefault();
-    });
-    panel.addEventListener('drop', e => {
-      e.preventDefault();
-      endElement = e.target;
-      makeMove(startElement, endElement);
-    });
+    <footer class="tiger-footer">搜索：迭代加深 · Alpha-Beta · PVS · 置换表 · 静态搜索</footer>
+  </main>
 
-    //触摸屏
-    panel.addEventListener('touchstart', e => {
-      let touch = e.touches[0];
-      startElement = touch.target;
-    });
-    panel.addEventListener('touchend', e => {
-      let touch = e.changedTouches[0];
-      let [x, y] = [touch.clientX, touch.clientY];
-      endElement = document.elementFromPoint(x, y);
-      makeMove(startElement, endElement);
-    });
-
-    function updateUI() {
-      // 更新表格
-      game.board.forEach((item, index) => {
-        let char = item >= 0 ? 'X' : item < 0 ? 'O' : '';
-        document.getElementById(index).innerHTML = char.repeat(Math.abs(item));
-      });
-      // 更新上部提示
-      let currentPlayer = game.getCurrentPlayer();
-      let info = currentPlayer == 1 ? '当前玩家：X' : '当前玩家：O';
-      game.getResult() != 0 && (info = checkEnd());
-      document.getElementById('info').innerHTML = info;
-    }
-
-    function makeMove(start, end) {
-      if (!game.isTerminal()) {
-        let from = parseInt(start.id);
-        let to = parseInt(end.id);
-        let currAction = [from, to];
-        for (let action of game.getLegalActions()) {
-          if (currAction[0] == action[0] && currAction[1] == action[1]) {
-            game = game.performAction(action);
-            updateUI();
-            //AI移动 
-            if (isAIPlaying) {
-              let aiMove = new MctsAI().getMove(game);
-              game = game.performAction(aiMove);
-              updateUI();
-            }
-            break;
-          }
-        }
-      }
-    }
-
-    function checkEnd() {
-      if (game.isTerminal()) {
-        let winner = game.getResult();
-        let info;
-        switch (winner) {
-          case 1:
-            info = '人获胜';
-            break;
-          case -1:
-            info = '老虎获胜';
-            break;
-          case 1e-4:
-            info = '平局';
-            break;
-        }
-        return info;
-      }
-    }
-
-    //AI自我博弈接口
-    async function selfPlay(ai1, ai2) {
-      game = game.restart();
-      let currAI = ai1;
-      while (!game.isTerminal()) {
-        move = currAI.getMove(game);
-        game = game.performAction(move);
-        updateUI();
-        currAI = currAI === ai1 ? ai2 : ai1;
-        await new Promise(resolve => setTimeout(resolve, 500));
-      }
-    }
-  </script>
+  <script src="tiger.ui.js"></script>
 </body>
 
 </html>
