@@ -1,260 +1,81 @@
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>棋贤合</title>
-	<link rel="stylesheet" href="style.css" />
-	<script src="game.js"></script>
-	<script src="connect4.js"></script>
-	<script src="othello.js"></script>
-	<script src="walk4.js"></script>
-	<script src="dagun.js"></script>
-	<script src="tictactoe.js"></script>
-	<script src="mcts.pure.js"></script>
-	<script src="minimax.js"></script>
-	<script>
-		let type = new URLSearchParams(window.location.search).get("gameType");
-		let game = getGameByType(type); //游戏类型
-		let ai = null; //参与对战的AI
-		let hs = []; //历史着子记录
-		let moveFrom = null, moveTo = null;
-
-		//根据传入字符串获取游戏类型
-		function getGameByType(type) {
-			switch (type) {
-				case "donkey": return new Donkey();
-				case "connect4": return new Connect4();
-				case "othello": return new Othello();
-				case "tictactoe": return new TicTacToe();
-				case "dagun": return new Dagun();
-				case "walk4": return new Walk4();
-				default: return new Donkey();
-			}
-		}
-
-		//生成空表，作为棋盘
-		function getTable() {
-			let table = document.createElement('table');
-			for (let i of [...Array(game.height).keys()]) {
-				let tr = document.createElement('tr');
-				for (let j of [...Array(game.width).keys()]) {
-					let td = document.createElement('td');
-					td.id = `${i * game.width + j}`;
-					td.draggable = true;
-					td.addEventListener('click', draw);
-					tr.appendChild(td);
-				}
-				table.prepend(tr);
-			}
-			return table;
-		}
-
-		//获取点击按钮，悔棋、重开等
-		function getButton(title, perform) {
-			let button = document.createElement('button');
-			button.addEventListener('click', perform);
-			button.className = 'button';
-			button.innerHTML = title;
-			return button;
-		}
-
-		//落子
-		function draw(e) {
-			let action = type === "connect4" ? parseInt(e.target.id) % game.width : parseInt(e.target.id);
-			//console.log(action)
-			if (game.getLegalActions().some(item => item === action) && !game.isTerminal()) {
-				hs.push({ player: game.getCurrentPlayer(), move: action });
-				game = game.performAction(action);
-				updateUI();
-				let first = parseInt(document.querySelector('input[name="set"]:checked').value);
-				while (ai && game.currentPlayer === -first && !game.isTerminal()) moveAI();
-				setTimeout(updateUI, 500);
-			}
-		}
-
-		//走子
-		async function move() {
-			if ((game.stage && game.stage == Dagun.WALK) || (type === "walk4")) {
-				let start = parseInt(moveFrom.id);
-				let end = parseInt(moveTo.id);
-				let currAction = [start, end];
-				for (let action of game.getLegalActions()) {
-					if (currAction[0] == action[0] && currAction[1] == action[1]) {
-						game = game.performAction(action);
-						updateUI();
-						//AI移动 
-						let first = parseInt(document.querySelector('input[name="set"]:checked').value);
-						while (ai && game.currentPlayer === -first && !game.isTerminal()){
-							moveAI();
-							await new Promise(resolve => setTimeout(resolve, 500));
-							updateUI();
-						} 
-						break;
-					}
-				}
-			}
-		}
-
-		//悔棋
-		function back() {
-			let last = null;
-			let human = parseInt(document.querySelector('input[name="set"]:checked').value);
-			if (human === game.getResult()) { //人类玩家赢之后悔棋，保证游戏先后手不会切换
-				game.currentPlayer = human;
-				last = game.history.pop();
-				hs.pop();
-			} else if (game.history.length > 1) { //游戏进行中正常悔棋
-				game.history.pop();
-				last = game.history.pop();
-				hs.pop();
-				hs.pop();
-			} else {
-				alert('无法悔棋');
-			}
-			if (last) {
-				game = last;
-				updateUI();
-			}
-		}
-
-		//重开
-		function restart() {
-			game = game.restart();
-			//玩家先手还是电脑先手
-			let first = document.querySelector('input[name="set"]:checked').value;
-			if (parseInt(first) !== game.getCurrentPlayer() && ai)
-				moveAI();
-			updateUI();
-		}
-
-		//AI走子
-		function moveAI() {
-			if (!game.isTerminal() && ai) {
-				// 获取AI移动
-				let aiMove = ai.getMove(game);
-				if (aiMove !== null) {
-					hs.push({ player: game.getCurrentPlayer(), move: aiMove });
-					game = game.performAction(aiMove);
-				}
-			}
-		}
-
-		//更新界面
-		function updateUI() {
-			//棋盘显示
-			for (let i = 0; i < game.board.length; i++) {
-				document.getElementById(`${i}`).className =
-					game.board[i] === 0 ? '' : game.board[i] > 0 ? 'black' : 'white';
-			}
-
-			let result = "";
-			switch (game.getResult()) {
-				case 1: result = '黑子赢了'; break;
-				case -1: result = '白子赢了'; break;
-				case 1e-4: result = '平局'; break;
-			}
-			//上部提示
-			document.querySelector('#hint').innerHTML =
-				game.isTerminal() ? result :
-					game.removes && game.removes !== 0 ? game.getCurrentPlayer() === 1 ? '黑子提子' : '白子提子' :
-						game.getCurrentPlayer() === 1 ? '黑子下棋' : '白子下棋';
-		}
-
-		//更新AI设置区域显示
-		function updateAI(e) {
-			let value = e.target.value.split(","); //AI类型
-			let first = document.querySelector(".first");
-			if (value[0] === "none") {
-				ai = null;
-				first.hidden = true;
-			} else {
-				switch (value[0]) {
-					case "minimax": ai = new MiniMaxAI(parseInt(value[1])); break;
-					case "mcts": ai = new MctsAI(parseInt(value[1])); break;
-				}
-				document.querySelector('input[name="set"]').checked = true;
-				first.hidden = false;
-				restart();
-			}
-		}
-
-		//AI自我博弈接口
-		async function selfPlay(ai1, ai2) {
-			game = game.restart();
-			let currAI = ai1;
-			while (!game.isTerminal()) {
-				move = currAI.getMove(game);
-				game = game.performAction(move);
-				updateUI();
-				currAI = currAI === ai1 ? ai2 : ai1;
-				await new Promise(resolve => setTimeout(resolve, 2000));
-			}
-		}
-
-		window.onload = () => {
-			let table = getTable();
-			let regret = getButton('悔棋', back);
-			let reset = getButton('重开', restart);
-			let hint = document.createElement('div');
-			let buttons = document.createElement('div');
-			let aiType = document.querySelector('.aitype');
-			aiType.addEventListener('change', updateAI);
-			//给table绑定滑动事件
-			table.addEventListener('dragstart', e => moveFrom = e.target);
-			table.addEventListener('dragover', e => e.preventDefault());
-			table.addEventListener('drop', e => {
-				e.preventDefault();
-				moveTo = e.target;
-				move();
-			});
-
-			hint.id = 'hint';
-
-			let root = document.getElementById("root");
-			root.appendChild(hint);
-			root.appendChild(table);
-			root.appendChild(buttons);
-			//大棍暂不支持悔棋
-			game.constructor.name !== 'Dagun' && buttons.appendChild(regret);
-			buttons.appendChild(reset);
-
-			//仅实现了Donkey游戏的minimax AI
-			if (game.constructor.name !== "Donkey") {
-				for (element of document.querySelectorAll('.minimax')) {
-					element.hidden = true;
-				}
-			}
-
-			//大棍暂不提供ai
-			// if (game.constructor.name === 'Dagun') {
-			// 	document.querySelector('.aizone').hidden = true;
-			// }
-
-			updateUI();
-		}
-	</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>棋贤合 · 对局</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="tiger.css" />
+  <link rel="stylesheet" href="game.css" />
+  <script src="game.js"></script>
+  <script src="connect4.js"></script>
+  <script src="othello.js"></script>
+  <script src="walk4.js"></script>
+  <script src="dagun.js"></script>
+  <script src="tictactoe.js"></script>
+  <script src="mcts.pure.js"></script>
+  <script src="minimax.js"></script>
 </head>
 
-<body style="display:grid;place-items:center;min-height:100vh;">
-	<div id="root">
-		<div class="aizone">
-			AI类型：
-			<select name="aitype" class="aitype">
-				<option value="minimax,4" class="minimax">Mini-Max 4 deepth</option>
-				<option value="minimax,6" class="minimax">Mini-Max 6 deepth</option>
-				<option value="minimax,8" class="minimax">Mini-Max 8 deepth</option>
-				<option value="mcts, 500" class="mcts">MCTS 500 iteration</option>
-				<option value="mcts,1000" class="mcts">MCTS 1000 iteration</option>
-				<option value="mcts,2000" class="mcts">MCTS 2000 iteration</option>
-				<option value="none" selected>NONE</option>
-			</select>
-		</div>
-		<div class="first" hidden=true>
-			玩家先手<input name="set" type="radio" value=1 checked onclick="ai && restart()" />
-			AI先手<input name="set" type="radio" value=-1 onclick="ai && restart()" />
-		</div>
-	</div>
+<body class="tiger-page game-page">
+  <main id="root" class="tiger-app game-app">
+    <header class="tiger-header">
+      <div class="tiger-title">
+        <p class="tiger-kicker"><a href="index.html">棋贤合</a> · <span id="gameKickerName">二顶一</span></p>
+        <h1 id="gameTitle">二顶一</h1>
+        <p id="gameSubtitle" class="tiger-subtitle">四子成线，阵型消子。</p>
+      </div>
+      <div id="turnBadge" class="tiger-turn" aria-live="polite">黑方行动</div>
+    </header>
+
+    <section class="tiger-controls" aria-label="对局设置">
+      <label class="tiger-field">
+        <span>游戏</span>
+        <select id="gameSelect" aria-label="选择游戏"></select>
+      </label>
+      <label class="tiger-field">
+        <span>玩家执子</span>
+        <select id="sideSelect" aria-label="选择玩家执子"></select>
+      </label>
+      <label class="tiger-field">
+        <span>AI 强度</span>
+        <select id="aiSelect" class="aitype" aria-label="选择 AI 强度"></select>
+      </label>
+    </section>
+
+    <section class="tiger-stage">
+      <div class="tiger-board-card">
+        <div id="panel" class="tiger-panel">
+          <div id="hint" class="tiger-info" aria-live="polite">准备开始</div>
+          <div id="boardMount" class="tiger-board-mount"></div>
+        </div>
+        <div id="button" class="tiger-buttons">
+          <button type="button" id="restart" class="tiger-btn tiger-btn-primary">重新开始</button>
+          <button type="button" id="undo" class="tiger-btn">悔棋</button>
+        </div>
+      </div>
+
+      <aside class="tiger-side">
+        <section class="tiger-card">
+          <h2>对局信息</h2>
+          <div id="aiStats" class="tiger-ai-stats" aria-live="polite">正在准备对局…</div>
+        </section>
+        <section class="tiger-card">
+          <h2>棋子与目标</h2>
+          <ul id="ruleList" class="tiger-rules"></ul>
+        </section>
+        <section class="tiger-card tiger-tips">
+          <h2>操作提示</h2>
+          <p id="gameTip">点击绿色高亮的格子落子。</p>
+        </section>
+      </aside>
+    </section>
+
+    <footer class="tiger-footer">棋贤合 · 七种棋类 · 同一方棋盘</footer>
+  </main>
+
+  <script src="game.ui.js"></script>
 </body>
 
 </html>

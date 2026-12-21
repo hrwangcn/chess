@@ -1,61 +1,140 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 
 <head>
-    <title>棋贤合</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    </link>
-    <style>
-        .href {
-            width: 40%;
-            height: 10vh;
-            font-size: 3vh;
-            margin: auto;
-            background-color: cadetblue;
-            border-radius: 1vh;
-            list-style-type: none;
-            padding: 0;  /* 移除默认内边距 */
-            
-            /* 使用flex布局居中 */
-            display: flex;
-            justify-content: center;  /* 水平居中 */
-            align-items: center;      /* 垂直居中 */
-        }
-        a {
-            color: black;
-            text-decoration: none;
-            display: block;
-            width: 100%;
-            text-align: center; 
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>棋贤合 · 棋类游戏集合</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="tiger.css" />
+  <link rel="stylesheet" href="home.css" />
 </head>
 
-<body>
-    <div style="display:grid;place-items:center;min-height:80vh;margin-top:10vh">
-        <ul id="donkey" class="href">
-            <li><a href="game.html?gameType=donkey">二顶一</a></li>
-        </ul>
-        <ul id="connect4" class="href">
-            <li><a href="game.html?gameType=connect4">连四棋</a></li>
-        </ul>
-        <ul id="tictactoe" class="href">
-            <li><a href="game.html?gameType=tictactoe">井字棋</a></li>
-        </ul>
-        <ul id="othello" class="href">
-            <li><a href="game.html?gameType=othello">黑白棋</a></li>
-        </ul>
-        <ul id="dagun" class="href">
-            <li><a href="game.html?gameType=dagun">大棍棋</a></li>
-        </ul>
-        <ul id="tiger" class="href">
-            <li><a href="tiger.html">虎跳棋</a></li>
-        </ul>
-        <ul id="walk4" class="href">
-            <li><a href="game.html?gameType=walk4">走四棋</a></li>
-        </ul>
-    </div>
+<body class="tiger-page home-page">
+  <main class="tiger-app home-app">
+    <header class="tiger-header home-header">
+      <div class="tiger-title">
+        <p class="tiger-kicker">棋贤合 · 棋类游戏集合</p>
+        <h1>棋贤合</h1>
+        <p class="tiger-subtitle">七种棋类，一方棋盘；落子成局，机关算尽。</p>
+      </div>
+      <div class="tiger-turn home-count">7 款棋类</div>
+    </header>
+
+    <p class="home-intro">选择一款棋类开始对局。全部在浏览器本地运行，支持双人对弈与 AI 对战。</p>
+
+    <section class="home-grid" aria-label="选择游戏">
+      <a class="home-card" href="game.html?gameType=donkey">
+        <span class="home-card-emblem" aria-hidden="true">二</span>
+        <div class="home-card-body">
+          <div class="home-card-head">
+            <h2>二顶一</h2>
+            <span class="home-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>四子连成一线，阵型落定消子。</p>
+          <span class="home-tags">
+            <span class="home-tag">4 × 4</span>
+            <span class="home-tag">阵型消子</span>
+          </span>
+        </div>
+      </a>
+
+      <a class="home-card" href="game.html?gameType=connect4">
+        <span class="home-card-emblem emblem-connect4" aria-hidden="true">●</span>
+        <div class="home-card-body">
+          <div class="home-card-head">
+            <h2>连四棋</h2>
+            <span class="home-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>六行七列，四子连珠。</p>
+          <span class="home-tags">
+            <span class="home-tag">6 × 7</span>
+            <span class="home-tag">经典连珠</span>
+          </span>
+        </div>
+      </a>
+
+      <a class="home-card" href="game.html?gameType=tictactoe">
+        <span class="home-card-emblem emblem-tictactoe" aria-hidden="true">X</span>
+        <div class="home-card-body">
+          <div class="home-card-head">
+            <h2>井字棋</h2>
+            <span class="home-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>三子成线，先手争锋。</p>
+          <span class="home-tags">
+            <span class="home-tag">3 × 3</span>
+            <span class="home-tag">轻松入门</span>
+          </span>
+        </div>
+      </a>
+
+      <a class="home-card" href="game.html?gameType=othello">
+        <span class="home-card-emblem emblem-othello" aria-hidden="true">◐</span>
+        <div class="home-card-body">
+          <div class="home-card-head">
+            <h2>黑白棋</h2>
+            <span class="home-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>夹子翻转，终局数子。</p>
+          <span class="home-tags">
+            <span class="home-tag">8 × 8</span>
+            <span class="home-tag">翻转博弈</span>
+          </span>
+        </div>
+      </a>
+
+      <a class="home-card" href="game.html?gameType=dagun">
+        <span class="home-card-emblem emblem-dagun" aria-hidden="true">棍</span>
+        <div class="home-card-body">
+          <div class="home-card-head">
+            <h2>大棍棋</h2>
+            <span class="home-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>布子成项，提子走子。</p>
+          <span class="home-tags">
+            <span class="home-tag">5 × 5</span>
+            <span class="home-tag">成项提子</span>
+          </span>
+        </div>
+      </a>
+
+      <a class="home-card" href="game.html?gameType=walk4">
+        <span class="home-card-emblem emblem-walk4" aria-hidden="true">走</span>
+        <div class="home-card-body">
+          <div class="home-card-head">
+            <h2>走四棋</h2>
+            <span class="home-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>四子走阵，落步消子。</p>
+          <span class="home-tags">
+            <span class="home-tag">4 × 4</span>
+            <span class="home-tag">行棋消子</span>
+          </span>
+        </div>
+      </a>
+
+      <a class="home-card is-featured" href="tiger.html">
+        <span class="home-card-emblem emblem-tiger" aria-hidden="true">虎</span>
+        <div class="home-card-body">
+          <div class="home-card-head">
+            <h2>虎跳棋</h2>
+            <span class="home-card-arrow" aria-hidden="true">→</span>
+          </div>
+          <p>羊群层层设围，猛虎越子啖羊。搭载迭代加深 Alpha-Beta 搜索，支持四行、二虎、三虎三种模式，以及真实可调的 AI 难度。</p>
+          <span class="home-tags">
+            <span class="home-tag">4 × 4 / 5 × 5</span>
+            <span class="home-tag">专属 AI 引擎</span>
+            <span class="home-tag">三重模式</span>
+          </span>
+        </div>
+      </a>
+    </section>
+
+    <p class="home-footnote">所有对局均在浏览器本地运行，无需后端。选择一款棋类开始吧。</p>
+
+    <footer class="tiger-footer home-footer">棋贤合 · 原生 JavaScript · 无需依赖</footer>
+  </main>
 </body>
 
 </html>

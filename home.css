@@ -1,0 +1,238 @@
+/* 棋贤合 · 游戏大厅样式（沿用 tiger.css 的视觉系统） */
+
+.home-app {
+  max-width: 1120px;
+}
+
+.home-header {
+  margin-bottom: clamp(20px, 2.8vw, 30px);
+}
+
+.home-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.home-intro {
+  margin: -6px 0 clamp(18px, 2.4vw, 26px);
+  color: var(--muted);
+  font-size: 0.92em;
+  letter-spacing: 0.04em;
+}
+
+.tiger-app .home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 18px);
+}
+
+.tiger-app .home-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 20px);
+  min-width: 0;
+  padding: clamp(16px, 2vw, 22px) clamp(16px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(180deg, rgba(23, 44, 34, 0.88), rgba(14, 28, 21, 0.84));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(228, 180, 92, 0.55);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(228, 180, 92, 0.12);
+}
+
+.home-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.home-card-emblem {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  color: #1b2a1f;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(145deg, #f0e1bd 0%, #d6b97e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 5px 12px rgba(0, 0, 0, 0.25);
+}
+
+.home-card-emblem.emblem-connect4 {
+  color: #fff6e7;
+  background: radial-gradient(circle at 32% 27%, #ffb59d 0%, #e6533b 58%, #9c2a18 100%);
+  font-size: 35px;
+}
+
+.home-card-emblem.emblem-tictactoe {
+  color: #3c2a12;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 38px;
+}
+
+.home-card-emblem.emblem-othello {
+  color: #2d3b43;
+  background: linear-gradient(145deg, #f5edd9 0%, #d9c9a5 100%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 40px;
+}
+
+.home-card-emblem.emblem-dagun {
+  color: #183423;
+  background: linear-gradient(145deg, #dcebd9 0%, #94b99c 100%);
+}
+
+.home-card-emblem.emblem-walk4 {
+  color: #35210d;
+  background: linear-gradient(145deg, #f3d9a4 0%, #d79754 100%);
+}
+
+.home-card-emblem.emblem-tiger {
+  color: #351506;
+  background: radial-gradient(circle at 30% 25%, #ffd391 0%, #e87932 58%, #9e3f16 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px 0 #6f2b0c,
+    0 6px 14px rgba(0, 0, 0, 0.3);
+}
+
+.home-card .home-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-card .home-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-card h2 {
+  color: #f4ead2;
+  font-size: 1.32em;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+}
+
+.home-card-arrow {
+  color: var(--gold);
+  font-size: 1.12em;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.home-card:hover .home-card-arrow {
+  transform: translateX(4px);
+}
+
+.home-card p {
+  margin: 6px 0 10px;
+  color: #b9cabe;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+.home-card .home-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid rgba(228, 180, 92, 0.22);
+  border-radius: 999px;
+  background: rgba(228, 180, 92, 0.07);
+  color: #d9c59a;
+  font-size: 0.74em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.home-card.is-featured {
+  grid-column: 1 / -1;
+  padding: clamp(20px, 2.4vw, 28px);
+  border-color: rgba(228, 180, 92, 0.38);
+  background:
+    radial-gradient(500px 200px at 0% 0%, rgba(228, 180, 92, 0.12), transparent 70%),
+    linear-gradient(120deg, rgba(66, 46, 22, 0.55) 0%, rgba(20, 42, 31, 0.92) 55%);
+}
+
+.home-card.is-featured .home-card-emblem {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  font-size: 42px;
+}
+
+.home-card.is-featured h2 {
+  font-size: 1.6em;
+}
+
+.home-card.is-featured p {
+  max-width: 66ch;
+  font-size: 0.95em;
+}
+
+.tiger-app .home-footnote {
+  margin-top: 18px;
+  color: rgba(185, 202, 190, 0.7);
+  font-size: 0.82em;
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.home-footer {
+  margin-top: 22px;
+}
+
+@media (max-width: 760px) {
+  .tiger-app .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .home-card.is-featured {
+    grid-column: auto;
+  }
+
+  .home-card-emblem {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    font-size: 25px;
+  }
+
+  .home-card-emblem.emblem-connect4,
+  .home-card-emblem.emblem-tictactoe,
+  .home-card-emblem.emblem-othello {
+    font-size: 31px;
+  }
+
+  .home-card.is-featured .home-card-emblem {
+    width: 62px;
+    height: 62px;
+    border-radius: 17px;
+    font-size: 32px;
+  }
+
+  .home-card.is-featured h2 {
+    font-size: 1.35em;
+  }
+}

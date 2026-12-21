@@ -1,0 +1,218 @@
+/* 通用棋局页面样式：沿用 tiger.css 的视觉系统，补充棋盘、棋子与各棋类的细节 */
+
+body.game-page .tiger-kicker a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(228, 180, 92, 0.45);
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+body.game-page .tiger-kicker a:hover {
+  color: var(--gold-strong);
+  border-color: var(--gold-strong);
+}
+
+.tiger-app .game-board {
+  width: min(100%, var(--board-max, 560px));
+}
+
+/* ---------- 棋盘状态 ---------- */
+
+.game-board td.cell.clickable {
+  cursor: pointer;
+}
+
+.game-board td.cell.clickable:hover {
+  filter: brightness(1.055);
+  transform: translateY(-1px);
+}
+
+.game-board td.cell.selectable {
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 2px rgba(228, 180, 92, 0.55),
+    0 2px 4px rgba(0, 0, 0, 0.22);
+}
+
+.game-board td.cell.selectable:hover {
+  filter: brightness(1.06);
+}
+
+/* 通用棋盘用色块 + 描边表示目标，不使用虎跳棋的圆点 */
+.game-board td.cell.target::after {
+  content: none;
+}
+
+.game-board td.cell.target {
+  background: linear-gradient(145deg, #e8f5dc 0%, #b8dca8 100%);
+  box-shadow:
+    inset 0 0 0 2px #5eb385,
+    0 0 14px rgba(108, 190, 139, 0.3);
+}
+
+.game-board td.cell.target.capture-target {
+  background: linear-gradient(145deg, #ffe6d5 0%, #efa57d 100%);
+  box-shadow:
+    inset 0 0 0 2px #c75a2c,
+    0 0 14px rgba(214, 104, 55, 0.3);
+}
+
+.game-board td.cell.selected {
+  z-index: 2;
+}
+
+/* ---------- 圆石棋子 ---------- */
+
+.game-board .piece-disc {
+  display: block;
+  width: 68%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.game-board .piece-disc.p1 {
+  background: radial-gradient(circle at 32% 27%, #6d8492 0%, #2a3944 52%, #0f181e 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 3px 0 #090f13,
+    0 5px 10px rgba(0, 0, 0, 0.32);
+}
+
+.game-board .piece-disc.p2 {
+  background: radial-gradient(circle at 32% 27%, #fffef7 0%, #f0e6ce 55%, #c9b998 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 3px 0 #93866d,
+    0 5px 9px rgba(0, 0, 0, 0.26);
+}
+
+body[data-game="connect4"] .game-board .piece-disc {
+  width: 76%;
+}
+
+body[data-game="connect4"] .game-board .piece-disc.p1 {
+  background: radial-gradient(circle at 32% 27%, #ffb59d 0%, #e6533b 56%, #9c2a18 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 3px 0 #701b0f,
+    0 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+body[data-game="connect4"] .game-board .piece-disc.p2 {
+  background: radial-gradient(circle at 32% 27%, #fff3a8 0%, #f3bb3f 56%, #b17a14 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.38),
+    0 3px 0 #7c520c,
+    0 5px 10px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- 井字棋符号 ---------- */
+
+.game-board .piece-mark {
+  display: inline-block;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-size: clamp(36px, 6.3vw, 80px);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.game-board .piece-mark.mark-x {
+  color: #f0b44c;
+  text-shadow: 0 3px 0 rgba(75, 45, 9, 0.35);
+}
+
+.game-board .piece-mark.mark-o {
+  color: #8ad6bc;
+  text-shadow: 0 3px 0 rgba(12, 55, 42, 0.35);
+}
+
+/* ---------- 侧栏小元素 ---------- */
+
+.game-rule-chip {
+  width: 28px;
+  height: 28px;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.game-rule-chip.p1 {
+  color: #eef4f8;
+  background: radial-gradient(circle at 32% 27%, #6d8492 0%, #2a3944 52%, #0f181e 100%);
+  box-shadow: 0 2px 0 #090f13;
+}
+
+.game-rule-chip.p2 {
+  color: #2f2a20;
+  background: radial-gradient(circle at 32% 27%, #fffef7 0%, #f0e6ce 55%, #c9b998 100%);
+  box-shadow: 0 2px 0 #8e8169;
+}
+
+.game-rule-chip.goal {
+  color: #291d0b;
+  background: linear-gradient(180deg, #f1cb7c 0%, #d8a247 100%);
+  box-shadow: 0 2px 0 #8f6626;
+  font-size: 12px;
+}
+
+body[data-game="connect4"] .game-rule-chip.p1 {
+  color: #fff4e6;
+  background: radial-gradient(circle at 32% 27%, #ffb59d 0%, #e6533b 56%, #9c2a18 100%);
+  box-shadow: 0 2px 0 #701b0f;
+}
+
+body[data-game="connect4"] .game-rule-chip.p2 {
+  color: #2a1c04;
+  background: radial-gradient(circle at 32% 27%, #fff3a8 0%, #f3bb3f 56%, #b17a14 100%);
+  box-shadow: 0 2px 0 #7c520c;
+}
+
+body[data-game="tictactoe"] .game-rule-chip.p1 {
+  color: #f2c665;
+  background: radial-gradient(circle at 35% 30%, #40574a, #192a20);
+  box-shadow: 0 2px 0 #0a120d;
+}
+
+body[data-game="tictactoe"] .game-rule-chip.p2 {
+  color: #9fe0c9;
+  background: radial-gradient(circle at 35% 30%, #3e5d53, #16261f);
+  box-shadow: 0 2px 0 #0a120d;
+}
+
+.game-phase {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 11px;
+  border: 1px solid rgba(228, 180, 92, 0.32);
+  border-radius: 999px;
+  color: var(--gold-strong);
+  font-size: 0.92em;
+  letter-spacing: 0.04em;
+}
+
+.game-page .stat-grid strong {
+  white-space: normal;
+  font-size: 1.02em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.game-page .tiger-info {
+  min-height: 1.7em;
+}
+
+@media (max-width: 620px) {
+  .game-board .piece-disc {
+    width: 72%;
+  }
+
+  body[data-game="connect4"] .game-board .piece-disc {
+    width: 80%;
+  }
+}
