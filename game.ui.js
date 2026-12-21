@@ -108,6 +108,11 @@ const MINIMAX_OPTIONS = [
 	{ value: 'minimax:6', label: 'MiniMax 深度6' },
 	{ value: 'minimax:8', label: 'MiniMax 深度8' }
 ];
+const DAGUN_AI_OPTIONS = [
+	{ value: 'dagun:500', label: '大棍 AI · 0.5秒' },
+	{ value: 'dagun:1500', label: '大棍 AI · 1.5秒' },
+	{ value: 'dagun:3000', label: '大棍 AI · 3秒' }
+];
 const BOARD_MAX = { 3: 420, 4: 460, 5: 500, 6: 540, 7: 560, 8: 560 };
 
 // ----------------------------- 全局状态 -----------------------------
@@ -671,7 +676,8 @@ function applyAISelection() {
 		const parts = aiValue.split(':');
 		const kind = parts[0];
 		const param = parseInt(parts[1], 10);
-		if (kind === 'mcts') ai = new MctsAI(param);
+		if (kind === 'dagun') ai = new DagunAI({ timeLimitMs: param, maxDepth: 16 });
+		else if (kind === 'mcts') ai = new MctsAI(param);
 		else if (kind === 'minimax') ai = new MiniMaxAI(param);
 		else ai = null;
 	}
@@ -731,6 +737,9 @@ function init() {
 	sideSelect.value = '1';
 
 	aiSelect.appendChild(makeOption('none', '双人对弈'));
+	if (GAME_KEY === 'dagun') {
+		for (let i = 0; i < DAGUN_AI_OPTIONS.length; i++) aiSelect.appendChild(makeOption(DAGUN_AI_OPTIONS[i].value, DAGUN_AI_OPTIONS[i].label));
+	}
 	for (let i = 0; i < MCTS_OPTIONS.length; i++) aiSelect.appendChild(makeOption(MCTS_OPTIONS[i].value, MCTS_OPTIONS[i].label));
 	if (meta.aiKinds.indexOf('minimax') !== -1) {
 		for (let i = 0; i < MINIMAX_OPTIONS.length; i++) aiSelect.appendChild(makeOption(MINIMAX_OPTIONS[i].value, MINIMAX_OPTIONS[i].label));
