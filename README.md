@@ -18,7 +18,7 @@
 | 井字棋 | tictactoe.js | 经典三子棋游戏 |
 | 翻转棋 | othello.js | 8x8 方格的黑白棋游戏 |
 | 连四棋 | connect4.js | 六行七列的连线游戏 |
-| ダ군 | dagun.js | 5x5 方格的策略游戏 |
+| 大棍棋 | dagun.js | 5x5 方格的策略游戏 |
 | 老虎棋 | tiger.js | 捕获老虎的策略游戏 |
 | 走四棋 | walk4.js | 四子连线游戏 |
 | 驴子棋 | donkey.js | 4x4 方格的棋类游戏 |
